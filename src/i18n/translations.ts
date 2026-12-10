@@ -23,7 +23,7 @@ export interface TranslationPack {
   motion_off: string;
   install_app: string;
   offline_badge: string;
-  // Cifras y Letras TV (cyl2.pages.dev) promo & references
+  // Cifras y Letras TV (cyl4.pages.dev) promo & references
   promo_cyl_kicker: string;
   promo_cyl_title: string;
   promo_cyl_desc: string;
@@ -287,12 +287,12 @@ const EN: TranslationPack = {
   motion_off: 'Motion Off',
   install_app: 'Install App',
   offline_badge: 'Offline Mode — Ready locally',
-  promo_cyl_kicker: 'Featured Mental Math Game · cyl2.pages.dev',
+  promo_cyl_kicker: 'Featured Mental Math Game · cyl4.pages.dev',
   promo_cyl_title: 'Train mental arithmetic & vocabulary on Cifras y Letras TV',
   promo_cyl_desc:
     'Play the web adaptation of the classic TV numbers and letters show right in your browser — target-number arithmetic challenges, 9-letter anagrams, and instant rounds.',
-  promo_cyl_cta: 'Play at cyl2.pages.dev',
-  promo_cyl_short: 'Cifras y Letras TV (cyl2.pages.dev)',
+  promo_cyl_cta: 'Play at cyl4.pages.dev',
+  promo_cyl_short: 'Cifras y Letras TV (cyl4.pages.dev)',
   promo_cyl_dismiss: 'Hide banner',
   res_title: 'Solve a polynomial',
   res_hint: 'Enter coefficients (1 -6 11 -6) or a polynomial expression (x³ - 6x² + 11x - 6).',
@@ -541,12 +541,12 @@ const ES: TranslationPack = {
   motion_off: 'Animación No',
   install_app: 'Instalar App',
   offline_badge: 'Sin conexión — Disponible localmente',
-  promo_cyl_kicker: 'Juego web recomendado · cyl2.pages.dev',
+  promo_cyl_kicker: 'Juego web recomendado · cyl4.pages.dev',
   promo_cyl_title: 'Entrena cálculo mental y vocabulario en Cifras y Letras TV',
   promo_cyl_desc:
     'Juega gratis en tu navegador a la versión web del mítico concurso de TV: retos de cálculo exacto con cifras objetivo, pruebas de letras de 9 fichas y partidas rápidas sin instalar nada.',
-  promo_cyl_cta: 'Jugar en cyl2.pages.dev',
-  promo_cyl_short: 'Cifras y Letras TV (cyl2.pages.dev)',
+  promo_cyl_cta: 'Jugar en cyl4.pages.dev',
+  promo_cyl_short: 'Cifras y Letras TV (cyl4.pages.dev)',
   promo_cyl_dismiss: 'Ocultar aviso',
   res_title: 'Resolver un polinomio',
   res_hint: 'Introduce coeficientes (1 -6 11 -6) o un polinomio completo (x³ - 6x² + 11x - 6).',
@@ -783,7 +783,7 @@ const EU: TranslationPack = {
   nav_learn: 'Ikasi',
   nav_history: 'Historia',
   promo_cyl_title: 'Praktikatu kalkulu mentala Cifras y Letras TV-n',
-  promo_cyl_cta: 'Jolastu cyl2.pages.dev-en',
+  promo_cyl_cta: 'Jolastu cyl4.pages.dev-en',
   res_title: 'Ebatzi polinomio bat',
   res_solve: 'Ebatzi',
   res_results: 'Emaitzak',
@@ -804,7 +804,7 @@ const GL: TranslationPack = {
   nav_learn: 'Aprender',
   nav_history: 'Historial',
   promo_cyl_title: 'Adestra o cálculo mental e vocabulario en Cifras y Letras TV',
-  promo_cyl_cta: 'Xogar en cyl2.pages.dev',
+  promo_cyl_cta: 'Xogar en cyl4.pages.dev',
   ln_open_guide: 'Abrir Guía Imprimible',
 };
 
@@ -820,7 +820,7 @@ const FR: TranslationPack = {
   nav_learn: 'Apprendre',
   nav_history: 'Historique',
   promo_cyl_title: 'Entraînez votre calcul mental sur Cifras y Letras TV',
-  promo_cyl_cta: 'Jouer sur cyl2.pages.dev',
+  promo_cyl_cta: 'Jouer sur cyl4.pages.dev',
   res_title: 'Résoudre un polynôme',
   res_solve: 'Résoudre',
   res_results: 'Résultats',
@@ -841,7 +841,7 @@ const DE: TranslationPack = {
   nav_learn: 'Lernen',
   nav_history: 'Verlauf',
   promo_cyl_title: 'Kopfrechnen trainieren auf Cifras y Letras TV',
-  promo_cyl_cta: 'Spielen auf cyl2.pages.dev',
+  promo_cyl_cta: 'Spielen auf cyl4.pages.dev',
   res_title: 'Polynom lösen',
   res_solve: 'Lösen',
   res_results: 'Ergebnisse',
@@ -862,7 +862,7 @@ const PL: TranslationPack = {
   nav_learn: 'Nauka',
   nav_history: 'Historia',
   promo_cyl_title: 'Trenuj liczenie w pamięci na Cifras y Letras TV',
-  promo_cyl_cta: 'Zagraj na cyl2.pages.dev',
+  promo_cyl_cta: 'Zagraj na cyl4.pages.dev',
   res_title: 'Rozwiąż wielomian',
   res_solve: 'Rozwiąż',
   res_results: 'Wyniki',
@@ -883,7 +883,7 @@ const CA: TranslationPack = {
   nav_learn: 'Aprendre',
   nav_history: 'Historial',
   promo_cyl_title: 'Entrena el càlcul mental i vocabulari a Cifras y Letras TV',
-  promo_cyl_cta: 'Jugar a cyl2.pages.dev',
+  promo_cyl_cta: 'Jugar a cyl4.pages.dev',
   ln_open_guide: 'Obrir Guia Imprimible',
 };
 
@@ -906,7 +906,7 @@ const AST: TranslationPack = {
   nav_learn: 'Deprender',
   nav_history: 'Historial',
   promo_cyl_title: 'Entrena cálculu mental y vocabulariu en Cifras y Letras TV',
-  promo_cyl_cta: 'Xugar en cyl2.pages.dev',
+  promo_cyl_cta: 'Xugar en cyl4.pages.dev',
   ln_open_guide: 'Abrir Guía Imprentable',
 };
 

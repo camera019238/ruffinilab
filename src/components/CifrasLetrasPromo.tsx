@@ -28,7 +28,7 @@ export const CifrasLetrasPromo: React.FC<CifrasLetrasPromoProps> = ({
 
         <div className="flex items-center gap-2 shrink-0">
           <a
-            href="https://cyl2.pages.dev"
+            href="https://cyl4.pages.dev"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-sky-600 dark:bg-sky-500 text-white dark:text-slate-950 text-xs font-semibold hover:bg-sky-500 transition-colors whitespace-nowrap shrink-0"
@@ -66,7 +66,7 @@ export const CifrasLetrasPromo: React.FC<CifrasLetrasPromoProps> = ({
       </div>
 
       <a
-        href="https://cyl2.pages.dev"
+        href="https://cyl4.pages.dev"
         target="_blank"
         rel="noopener noreferrer"
         className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-sky-600 dark:bg-sky-500 text-white dark:text-slate-950 text-sm font-semibold hover:bg-sky-500 transition-colors whitespace-nowrap shrink-0"

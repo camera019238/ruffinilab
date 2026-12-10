@@ -2,8 +2,11 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
+import {fileURLToPath} from 'url';
 import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig(() => {
   return {
@@ -15,8 +18,8 @@ export default defineConfig(() => {
         includeAssets: ['favicon.svg', 'icon.svg', 'apple-touch-icon.png', 'guides/*.html'],
         manifest: {
           id: '/',
-          name: 'Ruffini Lab — Polynomial Division & Theorems',
-          short_name: 'Ruffini Lab',
+          name: 'RUFFINI://LAB v4 — Polynomial Division & Theorems',
+          short_name: 'RUFFINI://LAB v4',
           description:
             "Learn, solve and practice Ruffini's rule, Remainder Theorem, Factor Theorem, and Rational Roots offline.",
           theme_color: '#0b0f17',

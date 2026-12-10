@@ -42,6 +42,19 @@ function getInitialHashInput(): string {
   return 'x^3 - 6x^2 + 11x - 6';
 }
 
+const VALID_TABS: TabId[] = ['resolver', 'theorems', 'sandbox', 'quiz', 'learn'];
+
+function getInitialTab(): TabId {
+  const hash = window.location.hash.replace(/^#/, '').toLowerCase().trim();
+  const hashClean = hash.split('?')[0].split('&')[0];
+  if (VALID_TABS.includes(hashClean as TabId)) return hashClean as TabId;
+
+  const path = window.location.pathname.replace(/^\//, '').toLowerCase().trim().split('/')[0];
+  if (VALID_TABS.includes(path as TabId)) return path as TabId;
+
+  return 'resolver';
+}
+
 export default function App() {
   const [lang, setLang] = useState<LangCode>(getInitialLang);
   const [theme, setTheme] = useState<ThemeMode>(() =>
@@ -50,7 +63,7 @@ export default function App() {
   const [reduceMotion, setReduceMotion] = useState<boolean>(
     () => localStorage.getItem(LS.motion) === 'off'
   );
-  const [activeTab, setActiveTab] = useState<TabId>('resolver');
+  const [activeTab, setActiveTab] = useState<TabId>(getInitialTab);
   const [solverInput, setSolverInput] = useState<string>(getInitialHashInput);
   const [practicePoly, setPracticePoly] = useState<string | undefined>(undefined);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -96,13 +109,37 @@ export default function App() {
     localStorage.setItem(LS.motion, reduceMotion ? 'off' : 'on');
   }, [reduceMotion]);
 
+  const handleSelectTab = (tab: TabId) => {
+    setActiveTab(tab);
+    if (tab === 'resolver') {
+      if (!window.location.hash.startsWith('#p=')) {
+        window.history.replaceState(null, '', '#resolver');
+      }
+    } else {
+      window.history.replaceState(null, '', '#' + tab);
+    }
+  };
+
+  useEffect(() => {
+    const onHashOrPop = () => {
+      const tab = getInitialTab();
+      setActiveTab(tab);
+    };
+    window.addEventListener('hashchange', onHashOrPop);
+    window.addEventListener('popstate', onHashOrPop);
+    return () => {
+      window.removeEventListener('hashchange', onHashOrPop);
+      window.removeEventListener('popstate', onHashOrPop);
+    };
+  }, []);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.altKey && e.key >= '1' && e.key <= '5') {
         e.preventDefault();
         const tabs: TabId[] = ['resolver', 'theorems', 'sandbox', 'quiz', 'learn'];
         const target = tabs[Number(e.key) - 1];
-        if (target) setActiveTab(target);
+        if (target) handleSelectTab(target);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -146,7 +183,7 @@ export default function App() {
     <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
       <TopBar
         activeTab={activeTab}
-        onSelectTab={setActiveTab}
+        onSelectTab={handleSelectTab}
         onOpenHistory={() => setDrawerOpen(true)}
         t={t}
       />
@@ -244,11 +281,11 @@ export default function App() {
           <TheoremsView
             onSendToSolver={(expr) => {
               setSolverInput(expr);
-              setActiveTab('resolver');
+              handleSelectTab('resolver');
             }}
             onSendToPractice={(expr) => {
               setPracticePoly(expr);
-              setActiveTab('sandbox');
+              handleSelectTab('sandbox');
             }}
             onNotify={notify}
             t={t}
@@ -287,7 +324,7 @@ export default function App() {
         <div className="max-w-[1200px] mx-auto flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
           <span>{t.footer}</span>
           <a
-            href="https://cyl2.pages.dev"
+            href="https://cyl4.pages.dev"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 font-semibold text-sky-700 dark:text-sky-400 hover:underline"
@@ -306,10 +343,10 @@ export default function App() {
           const expr = entry.coefs.join(' ');
           if (entry.type === 'solve') {
             setSolverInput(expr);
-            setActiveTab('resolver');
+            handleSelectTab('resolver');
           } else {
             setPracticePoly(expr);
-            setActiveTab('sandbox');
+            handleSelectTab('sandbox');
           }
         }}
         onClear={() => {

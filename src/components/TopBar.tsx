@@ -33,9 +33,14 @@ export const TopBar: React.FC<TopBarProps> = ({
             e.preventDefault();
             onSelectTab('resolver');
           }}
-          className="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0"
+          aria-label="RUFFINI://LAB v4"
+          className="text-lg font-bold tracking-tight whitespace-nowrap shrink-0 inline-flex items-center gap-1.5"
         >
-          Ruffini Lab
+          <span className="font-mono font-bold tracking-tight text-emerald-600 dark:text-emerald-400">RUFFINI://</span>
+          <span className="font-bold text-slate-900 dark:text-slate-100">LAB</span>
+          <span className="text-[11px] px-1.5 py-0.5 rounded font-mono font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+            v4
+          </span>
         </a>
 
         <nav

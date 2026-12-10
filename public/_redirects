@@ -1,4 +1,6 @@
+# Cloudflare Pages Redirects & SPA Rewrite
 /guia-español.html /guides/guia-espanol.html 301
+/guia-espa%C3%B1ol.html /guides/guia-espanol.html 301
 /guia-espanol.html /guides/guia-espanol.html 301
 /guide-english.html /guides/guide-english.html 301
 /gida-euskara.html /guides/gida-euskara.html 301
@@ -10,3 +12,6 @@
 /guia-valencia.html /guides/guia-valencia.html 301
 /guia-asturianu.html /guides/guia-asturianu.html 301
 /manifest.json /manifest.webmanifest 301
+
+# SPA fallback rule for Cloudflare Pages
+/* /index.html 200
