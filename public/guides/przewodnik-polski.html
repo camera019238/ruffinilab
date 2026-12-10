@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ruffini Lab — Przewodnik Akademicki (Polski)</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root { --bg:#0b0f17; --panel:#111827; --panel-2:#1a2234; --line:#1e293b; --txt:#f1f5f9; --muted:#94a3b8; --accent:#10b981; --accent-2:#38bdf8; --danger:#f87171; --mono:"IBM Plex Mono",monospace; --sans:"Plus Jakarta Sans",system-ui,sans-serif; }
+  *{box-sizing:border-box}
+  body{background:var(--bg);color:var(--txt);font-family:var(--sans);line-height:1.65;margin:0;padding:24px}
+  .noprint-bar{max-width:860px;margin:0 auto 24px;padding:14px 20px;background:var(--panel);border:1px solid var(--line);border-radius:12px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .actions{display:flex;gap:10px;align-items:center}
+  .btn{background:var(--accent);color:#04120c;font-weight:700;border:none;padding:10px 18px;border-radius:10px;cursor:pointer;font-family:var(--sans);font-size:14px;text-decoration:none}
+  .btn.sec{background:var(--panel-2);color:var(--txt);border:1px solid var(--line);font-weight:600}
+  .doc{max-width:860px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:40px}
+  header{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:28px}
+  .logo{font-family:var(--mono);font-weight:700;font-size:18px;color:var(--accent)}
+  h1{font-size:28px;margin:10px 0 6px;line-height:1.25}
+  .subtitle{color:var(--muted);font-size:15px}
+  h2{color:var(--accent);font-size:19px;border-bottom:1px solid var(--line);padding-bottom:6px;margin-top:30px}
+  h3{color:var(--accent-2);font-size:16px;margin-top:18px;margin-bottom:6px}
+  p{font-size:15px;margin:8px 0}
+  code{font-family:var(--mono);background:var(--panel-2);color:var(--accent);padding:2px 6px;border-radius:5px;font-size:13.5px;border:1px solid var(--line)}
+  .box{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:18px;margin:16px 0}
+  table.ruffini{border-collapse:collapse;font-family:var(--mono);font-size:15px;margin:14px 0}
+  table.ruffini td{border:1px solid var(--line);padding:10px 16px;text-align:center;min-width:54px;font-variant-numeric:tabular-nums}
+  table.ruffini .rlabel{color:var(--accent-2);font-weight:600;background:var(--panel)}
+  table.ruffini .prod{color:var(--muted)}
+  table.ruffini .sum{color:var(--accent);font-weight:600}
+  table.ruffini .rem{color:var(--danger);font-weight:600}
+  table.ruffini .divline td{border-top:2px solid var(--accent)}
+  @media print {
+    body{background:#fff;color:#0f172a;padding:0}
+    .noprint-bar{display:none!important}
+    .doc{background:#fff;border:none;padding:12px;max-width:100%}
+    .box{background:#f8fafc;border-color:#cbd5e1}
+    h2{color:#047857;border-color:#cbd5e1}
+    h3{color:#0369a1}
+    code{background:#f1f5f9;color:#047857;border-color:#cbd5e1}
+    table.ruffini td{border-color:#cbd5e1}
+    table.ruffini .rlabel{background:#f8fafc;color:#0369a1}
+    table.ruffini .sum{color:#047857}
+    table.ruffini .rem{color:#dc2626}
+  }
+</style>
+</head>
+<body>
+<div class="noprint-bar">
+  <div><strong>Przewodnik Schematu Ruffiniego — Drukuj lub zapisz jako PDF</strong></div>
+  <div class="actions">
+    <a class="btn sec" href="/">Powrót do aplikacji</a>
+    <button class="btn" type="button" onclick="window.print()">Drukuj / Zapisz PDF</button>
+  </div>
+</div>
+<div class="doc">
+  <header>
+    <div class="logo">Ruffini Lab</div>
+    <h1>Przewodnik Akademicki: Schemat Ruffiniego i Twierdzenia</h1>
+    <div class="subtitle">Dzielenie Wielomianów, Twierdzenie o Reszcie, Twierdzenie o Czynniku i Pierwiastki Wymierne</div>
+  </header>
+  <section>
+    <h2>1. Schemat Hornera / Ruffiniego</h2>
+    <p>Schemat Ruffiniego to szybki algorytm dzielenia wielomianu <i>P(x)</i> przez dwumian liniowy <code>(x − r)</code>.</p>
+    <div class="box">
+      <strong>Tożsamość Dzielenia Wielomianów:</strong><br />
+      <code>P(x) = (x − r) · Q(x) + R</code>
+      <p style="margin-top:10px;margin-bottom:0">Gdzie <i>P(x)</i> to dzielna, <i>(x − r)</i> dzielnik, <i>Q(x)</i> iloraz, a <i>R</i> reszta.</p>
+    </div>
+  </section>
+  <section>
+    <h2>2. Przykład Krok po Kroku</h2>
+    <p>Podziel <code>P(x) = 2x³ − 4x² + 3x − 5</code> przez <code>(x − 2)</code> (<code>r = 2</code>).</p>
+    <div class="box">
+      <table class="ruffini">
+        <tr><td class="rlabel">2</td><td>2</td><td>−4</td><td>3</td><td>−5</td></tr>
+        <tr><td class="rlabel"></td><td></td><td class="prod">4</td><td class="prod">0</td><td class="prod">6</td></tr>
+        <tr class="divline"><td class="rlabel"></td><td class="sum">2</td><td class="sum">0</td><td class="sum">3</td><td class="rem">1</td></tr>
+      </table>
+      <p style="margin-bottom:0"><strong>Wyniki: Iloraz <code>Q(x) = 2x² + 3</code>, Reszta <code>R = 1</code>.</strong></p>
+    </div>
+  </section>
+  <section>
+    <h2>3. Twierdzenia Podstawowe</h2>
+    <h3>Twierdzenie o Reszcie</h3>
+    <p>Wartość <i>P(a)</i> jest równa reszcie <i>R</i> z dzielenia przez <i>(x − a)</i>: <code>R = P(a)</code>.</p>
+    <h3>Twierdzenie o Czynniku</h3>
+    <p>Dwumian <i>(x − a)</i> dzieli <i>P(x)</i> wtedy i tylko wtedy, gdy <i>P(a) = 0</i>.</p>
+  </section>
+  <section>
+    <h2>4. Twierdzenie o Pierwiastkach Wymiernych (p/q)</h2>
+    <p>Dla współczynników całkowitych <code>p</code> dzieli wyraz wolny <code>a₀</code>, a <code>q</code> dzieli współczynnik wiodący <code>aₙ</code>.</p>
+  </section>
+</div>
+</body>
+</html>

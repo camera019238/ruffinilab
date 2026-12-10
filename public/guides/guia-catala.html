@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ruffini Lab — Guia Acadèmica (Català)</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root { --bg:#0b0f17; --panel:#111827; --panel-2:#1a2234; --line:#1e293b; --txt:#f1f5f9; --muted:#94a3b8; --accent:#10b981; --accent-2:#38bdf8; --danger:#f87171; --mono:"IBM Plex Mono",monospace; --sans:"Plus Jakarta Sans",system-ui,sans-serif; }
+  *{box-sizing:border-box}
+  body{background:var(--bg);color:var(--txt);font-family:var(--sans);line-height:1.65;margin:0;padding:24px}
+  .noprint-bar{max-width:860px;margin:0 auto 24px;padding:14px 20px;background:var(--panel);border:1px solid var(--line);border-radius:12px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .actions{display:flex;gap:10px;align-items:center}
+  .btn{background:var(--accent);color:#04120c;font-weight:700;border:none;padding:10px 18px;border-radius:10px;cursor:pointer;font-family:var(--sans);font-size:14px;text-decoration:none}
+  .btn.sec{background:var(--panel-2);color:var(--txt);border:1px solid var(--line);font-weight:600}
+  .doc{max-width:860px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:40px}
+  header{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:28px}
+  .logo{font-family:var(--mono);font-weight:700;font-size:18px;color:var(--accent)}
+  h1{font-size:28px;margin:10px 0 6px;line-height:1.25}
+  .subtitle{color:var(--muted);font-size:15px}
+  h2{color:var(--accent);font-size:19px;border-bottom:1px solid var(--line);padding-bottom:6px;margin-top:30px}
+  h3{color:var(--accent-2);font-size:16px;margin-top:18px;margin-bottom:6px}
+  p{font-size:15px;margin:8px 0}
+  code{font-family:var(--mono);background:var(--panel-2);color:var(--accent);padding:2px 6px;border-radius:5px;font-size:13.5px;border:1px solid var(--line)}
+  .box{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:18px;margin:16px 0}
+  table.ruffini{border-collapse:collapse;font-family:var(--mono);font-size:15px;margin:14px 0}
+  table.ruffini td{border:1px solid var(--line);padding:10px 16px;text-align:center;min-width:54px;font-variant-numeric:tabular-nums}
+  table.ruffini .rlabel{color:var(--accent-2);font-weight:600;background:var(--panel)}
+  table.ruffini .prod{color:var(--muted)}
+  table.ruffini .sum{color:var(--accent);font-weight:600}
+  table.ruffini .rem{color:var(--danger);font-weight:600}
+  table.ruffini .divline td{border-top:2px solid var(--accent)}
+  @media print {
+    body{background:#fff;color:#0f172a;padding:0}
+    .noprint-bar{display:none!important}
+    .doc{background:#fff;border:none;padding:12px;max-width:100%}
+    .box{background:#f8fafc;border-color:#cbd5e1}
+    h2{color:#047857;border-color:#cbd5e1}
+    h3{color:#0369a1}
+    code{background:#f1f5f9;color:#047857;border-color:#cbd5e1}
+    table.ruffini td{border-color:#cbd5e1}
+    table.ruffini .rlabel{background:#f8fafc;color:#0369a1}
+    table.ruffini .sum{color:#047857}
+    table.ruffini .rem{color:#dc2626}
+  }
+</style>
+</head>
+<body>
+<div class="noprint-bar">
+  <div><strong>Guia de la Regla de Ruffini — Imprimir o desar com a PDF</strong></div>
+  <div class="actions">
+    <a class="btn sec" href="/">Tornar a l'aplicació</a>
+    <button class="btn" type="button" onclick="window.print()">Imprimir / Desar PDF</button>
+  </div>
+</div>
+<div class="doc">
+  <header>
+    <div class="logo">Ruffini Lab</div>
+    <h1>Guia Acadèmica: Regla de Ruffini i Teoremes Polinòmics</h1>
+    <div class="subtitle">Divisió Sintètica, Teorema del Residu, Teorema del Factor i Arrels Racionals</div>
+  </header>
+  <section>
+    <h2>1. Què és la Regla de Ruffini?</h2>
+    <p>La Regla de Ruffini és un mètode pràctic per dividir un polinomi <i>P(x)</i> entre un binomi lineal <code>(x − r)</code>.</p>
+    <div class="box">
+      <strong>Identitat Fonamental de la Divisió:</strong><br />
+      <code>P(x) = (x − r) · Q(x) + R</code>
+      <p style="margin-top:10px;margin-bottom:0">On <i>P(x)</i> és el dividend, <i>(x − r)</i> el divisor, <i>Q(x)</i> el quocient i <i>R</i> el residu constant.</p>
+    </div>
+  </section>
+  <section>
+    <h2>2. Exemple Resolt</h2>
+    <p>Dividir <code>P(x) = 2x³ − 4x² + 3x − 5</code> entre <code>(x − 2)</code> (arrel <code>r = 2</code>).</p>
+    <div class="box">
+      <table class="ruffini">
+        <tr><td class="rlabel">2</td><td>2</td><td>−4</td><td>3</td><td>−5</td></tr>
+        <tr><td class="rlabel"></td><td></td><td class="prod">4</td><td class="prod">0</td><td class="prod">6</td></tr>
+        <tr class="divline"><td class="rlabel"></td><td class="sum">2</td><td class="sum">0</td><td class="sum">3</td><td class="rem">1</td></tr>
+      </table>
+      <p style="margin-bottom:0"><strong>Resultats: Quocient <code>Q(x) = 2x² + 3</code>, Residu <code>R = 1</code>.</strong></p>
+    </div>
+  </section>
+  <section>
+    <h2>3. Teoremes Fonamentals</h2>
+    <h3>Teorema del Residu</h3>
+    <p>Avaluar <i>P(a)</i> equival exactament al residu <i>R</i> de dividir per <i>(x − a)</i>: <code>R = P(a)</code>.</p>
+    <h3>Teorema del Factor</h3>
+    <p>Un binomi <i>(x − a)</i> és factor de <i>P(x)</i> si i només si <i>P(a) = 0</i>.</p>
+  </section>
+  <section>
+    <h2>4. Teorema de les Arrels Racionals (p/q)</h2>
+    <p>Amb coeficients enters, tota arrel racional <code>x = p/q</code> compleix que <code>p</code> divideix el terme independent <code>a₀</code> i <code>q</code> divideix el coeficient principal <code>aₙ</code>.</p>
+  </section>
+</div>
+</body>
+</html>

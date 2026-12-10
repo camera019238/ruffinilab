@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8" />
+<title>RUFFINI://LAB — Guia Acadèmica (Català PDF)</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous"></script>
+<style>
+  :root { --bg:#07090d; --panel:#0e1219; --panel-2:#121824; --line:#1e2635; --txt:#e7ecf3; --muted:#8a93a6; --accent:#39ffb0; --accent-2:#4d8dff; --danger:#ff5c72; --warn:#ffcf5c; --mono:'JetBrains Mono',monospace; --sans:'Space Grotesk',sans-serif; }
+  *{box-sizing:border-box} body{background:var(--bg);color:var(--txt);font-family:var(--sans);line-height:1.6;margin:0;padding:24px}
+  .noprint-bar{max-width:900px;margin:0 auto 24px;padding:14px 20px;background:var(--panel);border:1px solid var(--accent);border-radius:12px;display:flex;justify-content:space-between;align-items:center}
+  .btn{background:var(--accent);color:#04120c;font-weight:700;border:none;padding:10px 20px;border-radius:999px;cursor:pointer;font-family:var(--sans);font-size:14px}
+  .doc{max-width:900px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:40px}
+  header{border-bottom:2px solid var(--line);padding-bottom:20px;margin-bottom:30px}
+  .logo{font-family:var(--mono);font-weight:700;font-size:24px;color:var(--txt)} .logo b{color:var(--accent)}
+  h1{font-size:28px;margin:12px 0 6px} .subtitle{color:var(--muted);font-size:15px}
+  h2{color:var(--accent);font-size:20px;border-bottom:1px solid var(--line);padding-bottom:6px;margin-top:32px}
+  h3{color:var(--accent-2);font-size:16px;margin-top:20px} p,li{font-size:14.5px} code{font-family:var(--mono);background:var(--panel-2);color:var(--accent);padding:2px 6px;border-radius:4px;font-size:13.5px;border:1px solid var(--line)}
+  .box{background:var(--panel-2);border:1px solid var(--line);border-left:4px solid var(--accent-2);border-radius:8px;padding:16px;margin:16px 0}
+  .box.success{border-left-color:var(--accent)}
+  table.ruffini{border-collapse:collapse;font-family:var(--mono);font-size:15px;margin:16px 0}
+  table.ruffini td{border:1px solid var(--line);padding:10px 16px;text-align:center;min-width:56px}
+  table.ruffini .rlabel{color:var(--accent-2);font-weight:700;background:var(--panel-2);border:none}
+  table.ruffini .prod{color:var(--muted)} table.ruffini .sum{color:var(--accent);font-weight:700} table.ruffini .rem{color:var(--danger);font-weight:700} table.ruffini .divline td{border-top:2px solid var(--accent)}
+</style>
+</head>
+<body>
+<div class="noprint-bar">
+  <div><b>Guia de la Regla de Ruffini</b> — Descarregar PDF complet</div>
+  <button class="btn" id="pdfBtn">📥 Descarregar PDF</button>
+</div>
+<div class="doc" id="pdfContent">
+  <header>
+    <div class="logo">RUFFINI<b>://</b>LAB</div>
+    <h1>Guia Acadèmica: Regla de Ruffini i Teoremes Polinòmics</h1>
+    <div class="subtitle">Divisió Sintètica, Teorema del Residu, Teorema del Factor i Arrels Racionals</div>
+  </header>
+  <section>
+    <h2>1. Què és la Regla de Ruffini?</h2>
+    <p>La Regla de Ruffini és un mètode pràctic per dividir un polinomi <i>P(x)</i> entre un binomi lineal de la forma <code>(x - r)</code>.</p>
+    <div class="box">
+      <b>Identitat Fonamental de la Divisió:</b><br/>
+      <code>P(x) = (x − r) · Q(x) + R</code><br/><br/>
+      On <i>P(x)</i> és el dividend, <i>(x - r)</i> el divisor, <i>Q(x)</i> el quocient i <i>R</i> el residu constant.
+    </div>
+  </section>
+  <section>
+    <h2>2. Exemple Resolt</h2>
+    <p>Dividir <code>P(x) = 2x³ - 4x² + 3x - 5</code> entre <code>(x - 2)</code> (arrel <code>r = 2</code>).</p>
+    <div class="box success">
+      <table class="ruffini">
+        <tr><td class="rlabel">2</td><td>2</td><td>-4</td><td>3</td><td>-5</td></tr>
+        <tr><td class="rlabel"></td><td></td><td class="prod">4</td><td class="prod">0</td><td class="prod">6</td></tr>
+        <tr class="divline"><td class="rlabel"></td><td class="sum">2</td><td class="sum">0</td><td class="sum">3</td><td class="rem">1</td></tr>
+      </table>
+      <b>Resultats:</b> Quocient <code>Q(x) = 2x² + 3</code>, Residu <code>R = 1</code>.
+    </div>
+  </section>
+  <section>
+    <h2>3. Teoremes Fonamentals</h2>
+    <h3>Teorema del Residu</h3>
+    <p>Avaluar <i>P(a)</i> equival exactament al residu <i>R</i> de dividir entre <i>(x - a)</i>: <code>R = P(a)</code>.</p>
+    <h3>Teorema del Factor</h3>
+    <p>Un binomi <i>(x - a)</i> és un factor de <i>P(x)</i> si i només si <i>P(a) = 0</i>.</p>
+  </section>
+</div>
+<script>
+  document.getElementById("pdfBtn").onclick = () => {
+    html2pdf().set({ margin:10, filename:'guia-ruffini-catala.pdf', html2canvas:{scale:2}, jsPDF:{unit:'mm',format:'a4',orientation:'portrait'} }).from(document.getElementById("pdfContent")).save();
+  };
+</script>
+</body>
+</html>

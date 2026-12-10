@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>404 — RUFFINI://LAB v3</title>
+<meta name="theme-color" content="#07090d" />
+<meta name="description" content="Página no encontrada en RUFFINI://LAB v3" />
+<link rel="icon" type="image/svg+xml" href="favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#07090d; --panel:#0e1219; --panel-2:#121824; --line:#1e2635;
+    --txt:#e7ecf3; --muted:#8a93a6; --accent:#39ffb0; --accent-2:#4d8dff;
+    --danger:#ff5c72; --warn:#ffcf5c;
+    --mono:'JetBrains Mono',ui-monospace,'Courier New',monospace;
+    --sans:'Space Grotesk',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    --radius:16px; --glow:0 0 24px rgba(57,255,176,.18);
+  }
+  [data-theme="light"]{
+    --bg:#eef1f6; --panel:#ffffff; --panel-2:#f4f6fb; --line:#d9dfea;
+    --txt:#151a22; --muted:#5a6478; --accent:#0aa06e; --accent-2:#2563eb;
+    --glow:0 0 24px rgba(10,160,110,.14);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%}
+  body{
+    background:var(--bg); color:var(--txt); font-family:var(--sans);
+    line-height:1.5; display:flex; flex-direction:column; justify-content:space-between;
+    background-image:radial-gradient(circle at 15% -10%, rgba(77,141,255,.10), transparent 40%),
+                     radial-gradient(circle at 90% 0%, rgba(57,255,176,.08), transparent 45%);
+  }
+  header{
+    backdrop-filter:blur(14px);
+    background:color-mix(in srgb, var(--bg) 80%, transparent);
+    border-bottom:1px solid var(--line);
+  }
+  .hbar{max-width:1180px;margin:0 auto;padding:14px 18px;display:flex;align-items:center;gap:14px}
+  .logo{font-family:var(--mono);font-weight:700;letter-spacing:.5px;font-size:18px;display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--txt)}
+  .logo .dot{width:10px;height:10px;border-radius:50%;background:var(--danger);box-shadow:0 0 20px var(--danger);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+  .logo b{color:var(--accent)}
+  .spacer{flex:1}
+  .btn{
+    background:var(--panel-2);color:var(--txt);border:1px solid var(--line);
+    padding:9px 16px;border-radius:999px;cursor:pointer;font-weight:500;font-size:14px;
+    text-decoration:none;display:inline-flex;align-items:center;gap:8px;
+    transition:border-color .18s ease, background-color .18s ease, transform .12s ease;
+  }
+  .btn:hover{border-color:var(--accent);transform:translateY(-1px)}
+  .btn.primary{background:var(--accent);color:#04120c;border-color:transparent;font-weight:700}
+  .btn.primary:hover{box-shadow:var(--glow)}
+  .btn.ghost{background:transparent}
+
+  .main-container{
+    max-width:680px; margin:40px auto; padding:0 20px; text-align:center;
+  }
+  .card-404{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:40px 24px; position:relative; overflow:hidden;
+  }
+  .code-badge{
+    font-family:var(--mono); font-size:72px; font-weight:700; color:var(--danger);
+    line-height:1; margin-bottom:12px; letter-spacing:-2px;
+  }
+  h1{font-size:24px; margin:0 0 10px; font-weight:700}
+  p.desc{color:var(--muted); font-size:15px; margin:0 0 24px}
+  .poly-box{
+    font-family:var(--mono); background:var(--panel-2); border:1px solid var(--line);
+    padding:14px; border-radius:12px; color:var(--accent-2); font-size:15px; margin-bottom:28px;
+    word-break:break-all;
+  }
+  footer{max-width:1180px;margin:0 auto;padding:20px 18px;color:var(--muted);font-size:12.5px;text-align:center}
+</style>
+</head>
+<body data-theme="dark">
+<header>
+  <div class="hbar">
+    <a href="index.html" class="logo"><span class="dot"></span>RUFFINI<b>://</b>LAB <span class="muted" style="font-size:12px;font-weight:400">v3</span></a>
+    <div class="spacer"></div>
+    <button class="btn ghost" id="themeBtn" aria-label="Cambiar tema">◐</button>
+  </div>
+</header>
+
+<div class="main-container">
+  <div class="card-404">
+    <div class="code-badge">404</div>
+    <h1>Raíz no encontrada</h1>
+    <p class="desc">La ruta a la que intentas acceder no existe en esta aplicación o se ha movido.</p>
+
+    <div class="poly-box">
+      P(x) = x⁴⁰⁴ − 0x + Resto Indefinido
+    </div>
+
+    <a href="index.html" class="btn primary">← Volver al solucionador</a>
+  </div>
+</div>
+
+<footer>
+  <span>RUFFINI://LAB v3 — offline, private, single file.</span>
+</footer>
+
+<script>
+  // Cargar tema guardado
+  const savedTheme = localStorage.getItem("ruffini.theme") || "dark";
+  document.body.dataset.theme = savedTheme;
+
+  document.getElementById("themeBtn").onclick = () => {
+    const next = document.body.dataset.theme === "dark" ? "light" : "dark";
+    document.body.dataset.theme = next;
+    localStorage.setItem("ruffini.theme", next);
+  };
+</script>
+</body>
+</html>

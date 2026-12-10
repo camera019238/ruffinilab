@@ -1,0 +1,78 @@
+import React from 'react';
+import {History} from 'lucide-react';
+import {TranslationPack} from '../i18n/translations';
+import {TabId} from '../types';
+
+interface TopBarProps {
+  activeTab: TabId;
+  onSelectTab: (tab: TabId) => void;
+  onOpenHistory: () => void;
+  t: TranslationPack;
+}
+
+export const TopBar: React.FC<TopBarProps> = ({
+  activeTab,
+  onSelectTab,
+  onOpenHistory,
+  t,
+}) => {
+  const navItems: {id: TabId; label: string}[] = [
+    {id: 'resolver', label: t.nav_solver},
+    {id: 'theorems', label: t.nav_theorems},
+    {id: 'sandbox', label: t.nav_sandbox},
+    {id: 'quiz', label: t.nav_quiz},
+    {id: 'learn', label: t.nav_learn},
+  ];
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
+        <a
+          href="#resolver"
+          onClick={(e) => {
+            e.preventDefault();
+            onSelectTab('resolver');
+          }}
+          className="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0"
+        >
+          Ruffini Lab
+        </a>
+
+        <nav
+          aria-label="Primary"
+          className="flex items-center gap-5 sm:gap-6 overflow-x-auto no-scrollbar"
+        >
+          {navItems.map((item) => {
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onSelectTab(item.id)}
+                aria-current={active ? 'page' : undefined}
+                className={`py-1.5 text-sm font-medium transition-colors whitespace-nowrap shrink-0 border-b-2 ${
+                  active
+                    ? 'text-emerald-700 dark:text-emerald-400 border-emerald-600 dark:border-emerald-400'
+                    : 'text-slate-600 dark:text-slate-400 border-transparent hover:text-slate-900 dark:hover:text-slate-100'
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="flex items-center shrink-0">
+          <button
+            type="button"
+            onClick={onOpenHistory}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-900 dark:bg-emerald-500 text-white dark:text-slate-950 text-xs font-semibold hover:bg-slate-800 dark:hover:bg-emerald-400 transition-colors whitespace-nowrap shrink-0"
+          >
+            <History className="w-3.5 h-3.5" />
+            <span>{t.nav_history}</span>
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+};

@@ -1,0 +1,2648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RUFFINI://LAB v3 — Polynomial Division & Theorems Playground</title>
+<meta name="theme-color" content="#07090d" />
+<meta name="description" content="Learn, solve and practice Ruffini's rule, Remainder Theorem, and Factor Theorem. Offline, private, single file." />
+<link rel="icon" type="image/svg+xml" href="favicon.svg" />
+<link rel="manifest" href="manifest.json" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="RuffiniLab" />
+<link rel="apple-touch-icon" href="favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css" crossorigin="anonymous">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+<style>
+  :root{
+    --bg:#07090d; --panel:#0e1219; --panel-2:#121824; --line:#1e2635;
+    --txt:#e7ecf3; --muted:#8a93a6; --accent:#39ffb0; --accent-2:#4d8dff;
+    --danger:#ff5c72; --warn:#ffcf5c; --ok:#39ffb0;
+    --mono:'JetBrains Mono',ui-monospace,'Courier New',monospace;
+    --sans:'Space Grotesk',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    --radius:16px; --glow:0 0 24px rgba(57,255,176,.18);
+  }
+  [data-theme="light"]{
+    --bg:#eef1f6; --panel:#ffffff; --panel-2:#f4f6fb; --line:#d9dfea;
+    --txt:#151a22; --muted:#5a6478; --accent:#0aa06e; --accent-2:#2563eb;
+    --glow:0 0 24px rgba(10,160,110,.14);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--txt); font-family:var(--sans);
+    line-height:1.5; min-height:100vh;
+    background-image:radial-gradient(circle at 15% -10%, rgba(77,141,255,.10), transparent 40%),
+                     radial-gradient(circle at 90% 0%, rgba(57,255,176,.08), transparent 45%);
+  }
+  a{color:var(--accent-2)}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 18px 80px}
+  header{
+    position:sticky;top:0;z-index:40;backdrop-filter:blur(14px);
+    background:color-mix(in srgb, var(--bg) 80%, transparent);
+    border-bottom:1px solid var(--line);
+  }
+  .hbar{max-width:1180px;margin:0 auto;padding:14px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .logo{font-family:var(--mono);font-weight:700;letter-spacing:.5px;font-size:18px;display:flex;align-items:center;gap:8px}
+  .logo .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:var(--glow);animation:pulse 2.4s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+  .logo b{color:var(--accent)}
+  .spacer{flex:1}
+  .hctrl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  select,button,input,a.btn{font-family:var(--sans)}
+  .btn{
+    background:var(--panel-2);color:var(--txt);border:1px solid var(--line);
+    padding:9px 14px;border-radius:999px;cursor:pointer;font-weight:500;font-size:14px;
+    text-decoration:none;display:inline-flex;align-items:center;
+    transition:border-color .18s ease, background-color .18s ease, transform .12s ease;
+  }
+  .btn:hover{border-color:var(--accent);transform:translateY(-1px);color:var(--txt)}
+  .btn:active{transform:translateY(0)}
+  .btn.primary{background:var(--accent);color:#04120c;border-color:transparent;font-weight:700}
+  .btn.primary:hover{box-shadow:var(--glow)}
+  .btn.ghost{background:transparent}
+  .btn:focus-visible,select:focus-visible,input:focus-visible,.tab:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
+  .sel{background:var(--panel-2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px}
+  .tabs{display:flex;gap:8px;margin:26px 0 18px;flex-wrap:wrap}
+  .tab{
+    background:transparent;border:1px solid var(--line);color:var(--muted);
+    padding:10px 18px;border-radius:999px;cursor:pointer;font-weight:600;font-size:14px;
+    transition:all .18s ease;
+  }
+  .tab[aria-selected="true"]{background:var(--panel);color:var(--accent);border-color:var(--accent)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px;position:relative;overflow:hidden;min-width:0;
+  }
+  .card h2,.card h3{margin:0 0 4px;font-weight:600}
+  .card h2{font-size:19px}
+  .card .hint{color:var(--muted);font-size:13px;margin:0 0 16px}
+  .lbl{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px;font-weight:500}
+  .field{
+    width:100%;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;
+    color:var(--txt);padding:12px 14px;font-size:15px;font-family:var(--mono);
+    transition:border-color .18s ease;
+  }
+  .field:focus{border-color:var(--accent);outline:none}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .chip{
+    background:var(--panel-2);border:1px solid var(--line);color:var(--txt);
+    padding:6px 12px;border-radius:999px;cursor:pointer;font-family:var(--mono);font-size:13px;
+    transition:all .16s ease;
+  }
+  .chip:hover{border-color:var(--accent-2);color:var(--accent-2)}
+  .note{font-size:12.5px;padding:10px 12px;border-radius:10px;margin-top:10px;border:1px solid var(--line)}
+  .note.warn{background:rgba(255,207,92,.08);border-color:rgba(255,207,92,.35);color:var(--warn)}
+  .note.info{background:rgba(77,141,255,.08);border-color:rgba(77,141,255,.3);color:var(--accent-2)}
+  .poly{font-family:var(--mono);font-size:16px;background:var(--panel-2);padding:12px 14px;border-radius:10px;border:1px solid var(--line);word-break:break-word}
+  .big{font-family:var(--mono);font-size:15px;line-height:1.9}
+  .tag{display:inline-block;font-family:var(--mono);font-size:12px;padding:2px 8px;border-radius:6px;background:var(--panel-2);border:1px solid var(--line);margin:2px 4px 2px 0}
+  .tag.acc{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+  .mult{display:inline-block;font-family:var(--mono);font-size:10px;font-weight:700;margin-left:5px;padding:0 6px;border-radius:6px;background:var(--accent);color:#04120c;vertical-align:middle}
+  .tag.cx{color:var(--accent-2);border-color:color-mix(in srgb,var(--accent-2) 40%,var(--line))}
+  .tag.ir{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,var(--line))}
+  /* Ruffini table */
+  .rtable{overflow-x:auto;margin-top:6px;max-width:100%}
+  table.ruffini{border-collapse:collapse;font-family:var(--mono);font-size:15px;margin-top:4px}
+  table.ruffini td{border:1px solid var(--line);padding:9px 14px;text-align:center;min-width:52px;transition:all .2s ease}
+  table.ruffini .rlabel{color:var(--accent-2);font-weight:700;border:none;background:var(--panel-2)}
+  table.ruffini .prod{color:var(--muted)}
+  table.ruffini .sum{color:var(--accent);font-weight:700}
+  table.ruffini .rem{color:var(--danger);font-weight:700}
+  table.ruffini .divline td{border-top:2px solid var(--accent)}
+  
+  /* Highlight styles for Step-by-Step animation */
+  table.ruffini td.hl-active{background:rgba(57,255,176,.25)!important;border-color:var(--accent)!important;color:var(--accent)!important;font-weight:700;transform:scale(1.06)}
+  table.ruffini td.hl-r{background:rgba(77,141,255,.25)!important;border-color:var(--accent-2)!important;color:var(--accent-2)!important;font-weight:700}
+  table.ruffini td.hl-operand{background:rgba(255,207,92,.25)!important;border-color:var(--warn)!important;color:var(--warn)!important}
+
+  .cellin{width:60px;background:var(--panel-2);border:1px solid var(--line);color:var(--txt);
+    text-align:center;font-family:var(--mono);border-radius:6px;padding:7px 4px;font-size:14px}
+  .cellin.good{border-color:var(--ok);color:var(--ok)}
+  .cellin.bad{border-color:var(--danger);color:var(--danger)}
+  .steps{counter-reset:step;margin:10px 0 0;padding:0;list-style:none}
+  .steps li{padding:10px 0 10px 40px;position:relative;border-top:1px solid var(--line);font-size:14px;transition:all .2s ease}
+  .steps li:before{counter-increment:step;content:counter(step);position:absolute;left:0;top:9px;
+    width:26px;height:26px;border-radius:50%;background:var(--panel-2);border:1px solid var(--accent);
+    color:var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px}
+  .steps li.hl-step{background:rgba(57,255,176,.08);border-radius:8px;font-weight:600}
+  .steps li.hl-step:before{background:var(--accent);color:#04120c}
+  
+  /* Drawer */
+  .drawer{position:fixed;top:0;right:0;height:100%;width:min(440px,92vw);background:var(--panel);
+    border-left:1px solid var(--line);z-index:60;transform:translateX(100%);transition:transform .3s ease;
+    display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(0,0,0,.4)}
+  .drawer.open{transform:translateX(0)}
+  .drawer .dh{padding:18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+  .drawer .dbody{overflow-y:auto;padding:14px 18px;flex:1}
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:55;opacity:0;pointer-events:none;transition:opacity .3s}
+  .overlay.on{opacity:1;pointer-events:auto}
+  
+  .hitem{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:var(--panel-2);cursor:pointer;transition:border-color .16s}
+  .hitem:hover{border-color:var(--accent)}
+  .hitem .ht{font-family:var(--mono);font-size:14px;color:var(--txt);word-break:break-word}
+  .hitem .hm{font-size:11.5px;color:var(--muted);margin-top:4px;display:flex;justify-content:space-between;gap:8px}
+  .badge{font-size:10px;padding:1px 7px;border-radius:6px;background:var(--bg);border:1px solid var(--line);color:var(--muted)}
+  .feedback{margin-top:14px;font-size:14px;padding:12px 14px;border-radius:12px;border:1px solid var(--line)}
+  .feedback.ok{background:rgba(57,255,176,.08);border-color:var(--ok);color:var(--ok)}
+  .feedback.err{background:rgba(255,92,114,.08);border-color:rgba(255,92,114,.35);color:var(--danger)}
+  .feedback.hint{background:rgba(77,141,255,.08);border-color:var(--accent-2);color:var(--accent-2)}
+  .diffs{display:flex;gap:6px;flex-wrap:wrap}
+  .diffs .chip[aria-pressed="true"]{background:var(--accent);color:#04120c;border-color:transparent;font-weight:700}
+  .muted{color:var(--muted)}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+  footer{max-width:1180px;margin:40px auto 0;padding:20px 18px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);text-align:center}
+  .fade{animation:fade .4s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  body.noanim *{animation:none!important;transition:none!important}
+
+  /* Educational styles for Learn tab */
+  .learn-content h3 { font-size: 1.25rem; color: var(--accent); margin-top: 24px; margin-bottom: 8px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+  .learn-content h4 { font-size: 1.05rem; color: var(--accent-2); margin-top: 16px; margin-bottom: 6px; }
+  .learn-content p, .learn-content ul, .learn-content ol { font-size: 14.5px; line-height: 1.7; color: var(--txt); margin-bottom: 12px; }
+  .learn-content ul, .learn-content ol { padding-left: 22px; }
+  .learn-content code { font-family: var(--mono); background: var(--panel-2); color: var(--accent); padding: 2px 6px; border-radius: 4px; font-size: 13.5px; border: 1px solid var(--line); }
+  .learn-box { background: var(--panel-2); border: 1px solid var(--line); border-left: 4px solid var(--accent-2); border-radius: 8px; padding: 14px 16px; margin: 14px 0; font-size: 14px; }
+  .learn-box.success { border-left-color: var(--ok); }
+  .learn-box.warn { border-left-color: var(--warn); }
+
+  .explanation-box {
+    margin-top: 14px;
+    padding: 12px 14px;
+    background: rgba(77, 141, 255, 0.06);
+    border: 1px solid var(--accent-2);
+    border-radius: 10px;
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+
+  @media print{
+    header,.tabs,.drawer,.overlay,.noprint,footer{display:none!important}
+    body{background:#fff;color:#000}
+    .card{border:1px solid #999;break-inside:avoid}
+    .grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body data-theme="dark">
+<header>
+  <div class="hbar">
+    <div class="logo"><span class="dot"></span>RUFFINI<b>://</b>LAB <span class="muted" style="font-size:12px;font-weight:400">v3+</span></div>
+    <div class="spacer"></div>
+    <div class="hctrl">
+      <a href="https://jessesutils.pages.dev" target="_blank" rel="noopener noreferrer" class="btn ghost" title="Otras páginas web">Otras paginas web ↗</a>
+      <select class="sel" id="langSel" aria-label="Language"></select>
+      <button class="btn ghost" id="themeBtn" aria-label="Toggle theme" title="Theme">◐</button>
+      <button class="btn ghost" id="motionBtn" aria-label="Toggle motion" title="Motion">〜</button>
+      <button class="btn primary" id="installBtn" style="display:none">📥 Install</button>
+      <button class="btn" id="historyBtn" data-i18n="nav_history">History</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="tabs" role="tablist">
+    <button class="tab" id="tab-resolver" role="tab" aria-selected="true" data-i18n="tab_resolver">Resolver</button>
+    <button class="tab" id="tab-remainder" role="tab" aria-selected="false" data-i18n="tab_remainder">Remainder Thm</button>
+    <button class="tab" id="tab-factor" role="tab" aria-selected="false" data-i18n="tab_factor">Factor Thm</button>
+    <button class="tab" id="tab-rational" role="tab" aria-selected="false" data-i18n="tab_rational">Rational Roots (p/q)</button>
+    <button class="tab" id="tab-builder" role="tab" aria-selected="false" data-i18n="tab_builder">Builder</button>
+    <button class="tab" id="tab-quiz" role="tab" aria-selected="false" data-i18n="tab_quiz">Quiz Challenge</button>
+    <button class="tab" id="tab-sandbox" role="tab" aria-selected="false" data-i18n="tab_sandbox">Sandbox</button>
+    <button class="tab" id="tab-learn" role="tab" aria-selected="false" data-i18n="tab_learn">Learn</button>
+  </div>
+
+  <!-- ============ RESOLVER ============ -->
+  <section id="panel-resolver" role="tabpanel" class="fade">
+    <div class="grid">
+      <div class="card">
+        <h2 data-i18n="res_title">Solve a polynomial</h2>
+        <p class="hint" data-i18n="res_hint">Enter coefficients from highest to lowest degree, separated by spaces or commas.</p>
+        <label class="lbl" for="coefIn" data-i18n="res_coef">Coefficients (highest → lowest degree)</label>
+        <input class="field" id="coefIn" value="1 -6 11 -6" spellcheck="false" aria-describedby="coefHelp" />
+        <div id="coefHelp" class="muted" style="font-size:12px;margin-top:6px" data-i18n="res_example">Example: 1 -6 11 -6  →  x³ − 6x² + 11x − 6</div>
+        <div class="row" style="margin-top:14px">
+          <button class="btn primary" id="solveBtn" data-i18n="res_solve">Solve</button>
+          <button class="btn" id="shareBtn" data-i18n="res_share">Copy share link</button>
+          <button class="btn" id="printBtn" data-i18n="res_print">Print / PDF</button>
+          <button class="btn" id="exportMdBtn">Copiar Markdown</button>
+        </div>
+        <div id="resNotes"></div>
+        <label class="lbl" data-i18n="res_polyprev">Polynomial</label>
+        <div class="poly" id="polyPrev" aria-live="polite">—</div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between;align-items:center;">
+          <h2 data-i18n="res_results" style="margin:0;">Results</h2>
+          <button class="btn ghost" id="speakBtn" title="Leer resultado en voz alta">🔊 Speech</button>
+        </div>
+        <p class="hint" data-i18n="res_results_hint">Rational, irrational and complex roots + full factorization.</p>
+        <div id="resultsBox" aria-live="polite" class="big">—</div>
+        <div id="naturalExplanation" class="explanation-box" style="display:none;"></div>
+        <div class="row" style="margin-top:14px">
+          <button class="btn" id="copyFact" data-i18n="res_copyfact">Copy factorization</button>
+          <button class="btn" id="copyRoots" data-i18n="res_copyroots">Copy roots</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid" style="margin-top:18px">
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <h2 data-i18n="res_steps">Step-by-step</h2>
+          <div class="row" style="gap:6px">
+            <select class="sel" id="animSpeedSel" style="padding:4px 8px;font-size:12px" title="Velocidad">
+              <option value="2000">0.5x</option>
+              <option value="1200" selected>1x</option>
+              <option value="600">2x</option>
+              <option value="300">3x</option>
+            </select>
+            <button class="btn ghost" id="animPrev" title="Anterior">⏮</button>
+            <button class="btn ghost" id="animPlay" title="Reproducir">▶</button>
+            <button class="btn ghost" id="animNext" title="Siguiente">⏭</button>
+          </div>
+        </div>
+        <p class="hint" data-i18n="res_steps_hint">Every synthetic division pass, explained.</p>
+        <div id="stepsBox"></div>
+      </div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <div>
+            <h2 data-i18n="res_graph">Graph</h2>
+            <p class="hint" style="margin-bottom:8px" data-i18n="res_graph_hint">Real roots marked on the x-axis.</p>
+          </div>
+          <button class="btn ghost" id="graphReset" data-i18n="res_resetview">Reset view</button>
+        </div>
+        <canvas id="graph" role="img" aria-label="Polynomial graph" style="cursor:grab;touch-action:none"></canvas>
+        <p class="hint" style="margin:8px 0 0" data-i18n="res_zoomhint">Scroll or pinch to zoom · drag to pan · double-click to reset.</p>
+        <div id="graphReadout" class="poly" style="margin-top:8px;font-size:13px;min-height:20px;padding:8px 12px" aria-live="off"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ REMAINDER THEOREM ============ -->
+  <section id="panel-remainder" role="tabpanel" hidden>
+    <div class="grid">
+      <div class="card">
+        <h2 data-i18n="rem_title">Remainder Theorem Evaluator</h2>
+        <p class="hint" data-i18n="rem_hint">The Remainder Theorem states that evaluating $P(a)$ gives the exact remainder $R$ when $P(x)$ is divided by $(x - a)$.</p>
+        
+        <label class="lbl" for="remCoefIn" data-i18n="res_coef">Coefficients</label>
+        <input class="field" id="remCoefIn" value="2 -4 3 -5" spellcheck="false" />
+        
+        <label class="lbl" for="remAIn" data-i18n="rem_aval">Value of 'a' (divisor $x - a$)</label>
+        <input class="field" id="remAIn" value="2" spellcheck="false" />
+        
+        <div class="row" style="margin-top:14px">
+          <button class="btn primary" id="calcRemBtn" data-i18n="rem_calc">Evaluate P(a) & Remainder</button>
+        </div>
+        <div class="poly" id="remPolyPrev" style="margin-top:12px" aria-live="polite">—</div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="rem_result_title">Remainder Verification</h2>
+        <p class="hint" data-i18n="rem_result_hint">Compare substitution directly against synthetic division (Ruffini).</p>
+        <div id="remResultBox" class="big">—</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FACTOR THEOREM ============ -->
+  <section id="panel-factor" role="tabpanel" hidden>
+    <div class="grid">
+      <div class="card">
+        <h2 data-i18n="fac_title">Factor Theorem Checker</h2>
+        <p class="hint" data-i18n="fac_hint">A polynomial $P(x)$ has a factor $(x - a)$ if and only if $P(a) = 0$.</p>
+        
+        <label class="lbl" for="facCoefIn" data-i18n="res_coef">Coefficients</label>
+        <input class="field" id="facCoefIn" value="1 -3 -4 12" spellcheck="false" />
+        
+        <label class="lbl" for="facAIn" data-i18n="fac_aval">Candidate root 'a' (for binomial $x - a$)</label>
+        <input class="field" id="facAIn" value="2" spellcheck="false" />
+        
+        <div class="row" style="margin-top:14px">
+          <button class="btn primary" id="checkFacBtn" data-i18n="fac_check">Check Factor</button>
+        </div>
+        <div class="poly" id="facPolyPrev" style="margin-top:12px" aria-live="polite">—</div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="fac_result_title">Factorization Conclusion</h2>
+        <p class="hint" data-i18n="fac_result_hint">Is $(x - a)$ a factor of $P(x)$?</p>
+        <div id="facResultBox" class="big">—</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RATIONAL ROOT THEOREM (p/q) ============ -->
+  <section id="panel-rational" role="tabpanel" hidden>
+    <div class="grid">
+      <div class="card">
+        <h2 data-i18n="rat_title">Rational Roots Calculator (p/q)</h2>
+        <p class="hint" data-i18n="rat_hint">Find all possible divisors $p$ (constant term) and $q$ (leading coefficient).</p>
+        
+        <label class="lbl" for="ratCoefIn" data-i18n="res_coef">Coefficients</label>
+        <input class="field" id="ratCoefIn" value="2 3 -8 3" spellcheck="false" />
+        
+        <div class="row" style="margin-top:14px">
+          <button class="btn primary" id="calcRatBtn" data-i18n="rat_calc">Calculate p/q candidates</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="rat_candidates_title">Candidates & Verification</h2>
+        <p class="hint" data-i18n="rat_candidates_hint">Click any $\pm(p/q)$ candidate to check if $P(r) = 0$.</p>
+        <div id="ratResultBox" class="big">—</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ POLYNOMIAL BUILDER ============ -->
+  <section id="panel-builder" role="tabpanel" hidden>
+    <div class="grid">
+      <div class="card">
+        <h2 data-i18n="bld_title">Polynomial Builder</h2>
+        <p class="hint" data-i18n="bld_hint">Define desired roots and construct the expanded polynomial.</p>
+        
+        <label class="lbl" for="buildRootsIn" data-i18n="bld_roots_label">Roots separated by spaces (e.g.: -2 1 3)</label>
+        <input class="field" id="buildRootsIn" value="-2 1 3" spellcheck="false" />
+        
+        <label class="lbl" for="buildLeadIn" data-i18n="bld_lead_label">Leading Coefficient ($a_n$)</label>
+        <input class="field" id="buildLeadIn" value="1" spellcheck="false" />
+        
+        <div class="row" style="margin-top:14px">
+          <button class="btn primary" id="buildPolyBtn" data-i18n="bld_build">Construct Polynomial</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="bld_result_title">Expanded Polynomial</h2>
+        <p class="hint" data-i18n="bld_result_hint">Simplified result ready to solve or practice.</p>
+        <div id="builderResultBox" class="big">—</div>
+        <div class="row" style="margin-top:14px">
+          <button class="btn" id="sendToResolverBtn" data-i18n="bld_send_solver">Send to Resolver</button>
+          <button class="btn" id="sendToSandboxBtn" data-i18n="bld_send_practice">Send to Practice</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ QUIZ / DESAFÍO ============ -->
+  <section id="panel-quiz" role="tabpanel" hidden>
+    <div class="grid">
+      <div class="card">
+        <h2 data-i18n="quiz_title">Ruffini Quiz Challenge</h2>
+        <p class="hint" data-i18n="quiz_hint">Solve timed questions and test your accuracy.</p>
+        
+        <div class="scorebar" style="margin-bottom:14px">
+          <div class="stat"><div class="n" id="quizTimer">60s</div><div class="k" data-i18n="quiz_time">Time</div></div>
+          <div class="stat"><div class="n" id="quizScore">0</div><div class="k" data-i18n="quiz_score">Score</div></div>
+        </div>
+
+        <div class="row">
+          <button class="btn primary" id="startQuizBtn" data-i18n="quiz_start">Start Challenge</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="quiz_current_title">Current Question</h2>
+        <div id="quizQuestionBox" class="big" data-i18n="quiz_prompt_start">Press 'Start Challenge' to begin.</div>
+        <div id="quizOptionsBox" class="chips" style="margin-top:16px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SANDBOX ============ -->
+  <section id="panel-sandbox" role="tabpanel" hidden>
+    <div class="grid">
+      <div class="card">
+        <h2 data-i18n="sb_title">Practice the table</h2>
+        <p class="hint" data-i18n="sb_hint">Pick a difficulty or set your own polynomial and divisor $r$, then fill in the Ruffini table.</p>
+        <label class="lbl" data-i18n="sb_diff">Difficulty</label>
+        <div class="diffs" id="diffChips">
+          <button class="chip" data-diff="easy" aria-pressed="true">Easy</button>
+          <button class="chip" data-diff="medium" aria-pressed="false">Medium</button>
+          <button class="chip" data-diff="hard" aria-pressed="false">Hard</button>
+          <button class="chip" data-diff="genius" aria-pressed="false">Genius</button>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn primary" id="genBtn" data-i18n="sb_generate">Generate problem</button>
+        </div>
+        <label class="lbl" for="sbCoef" data-i18n="sb_coef">Coefficients</label>
+        <input class="field" id="sbCoef" value="1 -3 2" spellcheck="false" />
+        <label class="lbl" for="sbR" data-i18n="sb_r">Divisor $r$ (for $x - r$)</label>
+        <input class="field" id="sbR" value="1" spellcheck="false" />
+        <label class="lbl" data-i18n="sb_chips">Quick divisors</label>
+        <div class="chips" id="rChips"></div>
+        <div class="row" style="margin-top:14px">
+          <button class="btn" id="sbBuild" data-i18n="sb_build">Build table</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="sb_scoreT">Your score</h2>
+        <p class="hint" data-i18n="sb_score_hint">Correct verifications build your streak.</p>
+        <div class="scorebar">
+          <div class="stat"><div class="n" id="stScore">0</div><div class="k" data-i18n="sb_score">Score</div></div>
+          <div class="stat"><div class="n" id="stStreak">0</div><div class="k" data-i18n="sb_streak">Streak</div></div>
+          <div class="stat"><div class="n" id="stBest">0</div><div class="k" data-i18n="sb_best">Best</div></div>
+        </div>
+        <div class="note info" style="margin-top:14px" id="sbTarget" data-i18n="sb_target">Fill the table then hit Verify.</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <h2 data-i18n="sb_table">Ruffini table</h2>
+      <p class="hint" data-i18n="sb_table_hint">Bring down, multiply by $r$, add. Press Enter or Tab to move between cells.</p>
+      <div class="rtable" id="sbTableBox"></div>
+      <div class="row" style="margin-top:16px">
+        <button class="btn primary" id="verifyBtn" data-i18n="sb_verify">Verify</button>
+        <button class="btn" id="hintBtn" data-i18n="sb_hint2">Hint</button>
+        <button class="btn ghost" id="revealBtn" data-i18n="sb_reveal">Reveal answer</button>
+      </div>
+      <div id="sbFeedback" aria-live="assertive"></div>
+    </div>
+  </section>
+
+  <!-- ============ LEARN ============ -->
+  <section id="panel-learn" role="tabpanel" hidden>
+    <div class="card">
+      <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:16px;border-bottom:1px solid var(--line);padding-bottom:14px">
+        <h2 data-i18n="ln_title" style="margin:0">How Ruffini's rule & Theorems work</h2>
+        <div class="row" style="gap:8px">
+          <select class="sel" id="pdfLangSel" aria-label="Guide Language">
+            <option value="es">Español</option>
+            <option value="en">English</option>
+            <option value="eu">Euskara</option>
+            <option value="gl">Galego</option>
+            <option value="fr">Français</option>
+            <option value="de">Deutsch</option>
+            <option value="pl">Polski</option>
+            <option value="ca">Català</option>
+            <option value="va">Valencià</option>
+            <option value="ast">Asturianu</option>
+          </select>
+          <button class="btn primary" id="downloadPdfBtn">🌐 Open Guide HTML</button>
+        </div>
+      </div>
+      <div id="learnBody" class="big learn-content"></div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <span data-i18n="footer">RUFFINI://LAB v3+ — offline, private, single file. All data stays in your browser.</span>
+</footer>
+
+<!-- History drawer -->
+<div class="overlay" id="overlay"></div>
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="History">
+  <div class="dh">
+    <strong data-i18n="hist_title">History</strong>
+    <div class="spacer" style="flex:1"></div>
+    <button class="btn ghost" id="drawerClose" aria-label="Close">✕</button>
+  </div>
+  <div class="dbody">
+    <div class="row noprint" style="margin-bottom:12px">
+      <button class="btn" id="expJson" data-i18n="hist_json">Export JSON</button>
+      <button class="btn" id="expCsv" data-i18n="hist_csv">Export CSV</button>
+      <button class="btn" id="impBtn" data-i18n="hist_import">Import</button>
+      <button class="btn ghost" id="clearHist" data-i18n="hist_clear">Clear</button>
+      <input type="file" id="impFile" accept="application/json" hidden />
+    </div>
+    <div id="histList"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+function renderKaTeX() {
+  if (typeof renderMathInElement === "function") {
+    renderMathInElement(document.body, {
+      delimiters: [
+        {left: "$$", right: "$$", display: true},
+        {left: "$", right: "$", display: false}
+      ],
+      throwOnError: false
+    });
+  }
+}
+
+/* ============================ PWA & Service Worker Registration ============================ */
+let deferredPrompt = null;
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(err => {
+      console.warn("ServiceWorker registration failed:", err);
+    });
+  });
+}
+
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const installBtn = $("#installBtn");
+  if (installBtn) {
+    installBtn.style.display = "inline-flex";
+    installBtn.onclick = async () => {
+      installBtn.style.display = "none";
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      deferredPrompt = null;
+    };
+  }
+});
+
+/* ============================ i18n ============================ */
+const I18N = {
+  en: {
+    _name:"English", nav_history:"History",
+    tab_resolver:"Resolver", tab_remainder:"Remainder Thm", tab_factor:"Factor Thm", tab_rational:"Rational Roots (p/q)", tab_builder:"Builder", tab_quiz:"Quiz Challenge", tab_sandbox:"Sandbox", tab_learn:"Learn",
+    res_title:"Solve a polynomial",
+    res_hint:"Enter coefficients from highest to lowest degree, separated by spaces or commas.",
+    res_coef:"Coefficients (highest → lowest degree)",
+    res_example:"Example: 1 -6 11 -6  →  $x^3 - 6x^2 + 11x - 6$",
+    res_solve:"Solve", res_share:"Copy share link", res_print:"Print / PDF",
+    res_polyprev:"Polynomial", res_results:"Results",
+    res_results_hint:"Rational, irrational and complex roots + full factorization.",
+    res_copyfact:"Copy factorization", res_copyroots:"Copy roots",
+    res_steps:"Step-by-step", res_steps_hint:"Every synthetic division pass, explained.",
+    res_graph:"Graph", res_graph_hint:"Real roots marked on the x-axis.",
+    res_resetview:"Reset view", res_zoomhint:"Scroll or pinch to zoom · drag to pan · double-click to reset.",
+    r_mult:"multiplicity",
+    rem_title:"Remainder Theorem Evaluator",
+    rem_hint:"The Remainder Theorem states that evaluating $P(a)$ gives the exact remainder $R$ when $P(x)$ is divided by $(x - a)$.",
+    rem_aval:"Value of 'a' (divisor $x - a$)",
+    rem_calc:"Evaluate P(a) & Remainder",
+    rem_result_title:"Remainder Verification",
+    rem_result_hint:"Direct evaluation vs. Synthetic Division.",
+    rem_step_direct:"Direct Substitution Step-by-Step",
+    rem_step_ruffini:"Synthetic Division (Ruffini)",
+    rem_match_yes:"Match confirmed! $P({a}) = {rem}$ and Remainder $R = {rem}$.",
+    fac_title:"Factor Theorem Checker",
+    fac_hint:"A binomial $(x - a)$ is a factor of $P(x)$ if and only if $P(a) = 0$ (Remainder $R = 0$).",
+    fac_aval:"Candidate root 'a' (for binomial $x - a$)",
+    fac_check:"Check Factor",
+    fac_result_title:"Factorization Conclusion",
+    fac_result_hint:"Determine exact divisibility.",
+    fac_is_factor:"$(x - {a})$ IS a factor of $P(x)$ because $P({a}) = 0$.",
+    fac_not_factor:"$(x - {a})$ is NOT a factor of $P(x)$ because $P({a}) = {rem} \\neq 0$.",
+    fac_quotient:"Quotient polynomial $Q(x)$:",
+    rat_title:"Rational Roots Calculator (p/q)",
+    rat_hint:"Find all possible divisors $p$ (constant term) and $q$ (leading coefficient).",
+    rat_calc:"Calculate p/q candidates",
+    rat_candidates_title:"Candidates & Verification",
+    rat_candidates_hint:"Click any $\\pm(p/q)$ candidate to check if $P(r) = 0$.",
+    rat_div_p:"Divisors of $p$ (constant term $= {a0}$):",
+    rat_div_q:"Divisors of $q$ (leading coeff $= {an}$):",
+    rat_cands_label:"Candidates $\\pm(p/q)$ (highlighted are roots):",
+    rat_zero_const:"Constant term is $0$. $x = 0$ is a direct root. Divide by $x$ to analyze the rest.",
+    rat_nonint_err:"Rational Root Theorem requires integer coefficients.",
+    bld_title:"Polynomial Builder",
+    bld_hint:"Define desired roots and construct the expanded polynomial.",
+    bld_roots_label:"Roots separated by spaces (e.g.: -2 1 3)",
+    bld_lead_label:"Leading Coefficient ($a_n$)",
+    bld_build:"Construct Polynomial",
+    bld_result_title:"Expanded Polynomial",
+    bld_result_hint:"Simplified result ready to solve or practice.",
+    bld_send_solver:"Send to Resolver",
+    bld_send_practice:"Send to Practice",
+    bld_err_input:"Enter valid roots separated by spaces.",
+    quiz_title:"Ruffini Quiz Challenge",
+    quiz_hint:"Solve timed questions and test your accuracy.",
+    quiz_time:"Time", quiz_score:"Score", quiz_start:"Start Challenge",
+    quiz_current_title:"Current Question",
+    quiz_prompt_start:"Press 'Start Challenge' to begin.",
+    quiz_time_up:"Time is up! Your final score is {score} correct answers.",
+    quiz_question:"What is the remainder $R$ when $P(x) = {poly}$ is divided by $(x {r})$?",
+    sb_title:"Practice the table",
+    sb_hint:"Pick a difficulty or set your own polynomial and divisor $r$, then fill in the Ruffini table.",
+    sb_diff:"Difficulty", sb_generate:"Generate problem", sb_coef:"Coefficients",
+    sb_r:"Divisor $r$ (for $x - r$)", sb_chips:"Quick divisors", sb_build:"Build table",
+    sb_scoreT:"Your score", sb_score_hint:"Correct verifications build your streak.",
+    sb_score:"Score", sb_streak:"Streak", sb_best:"Best",
+    sb_target:"Fill the table then hit Verify.",
+    sb_table:"Ruffini table", sb_table_hint:"Bring down, multiply by $r$, add. Press Enter or Tab to move between cells.",
+    sb_verify:"Verify", sb_hint2:"Hint", sb_reveal:"Reveal answer",
+    ln_title:"How Ruffini's Rule & Related Theorems Work",
+    hist_title:"History", hist_json:"Export JSON", hist_csv:"Export CSV",
+    hist_import:"Import", hist_clear:"Clear",
+    footer:"RUFFINI://LAB v3 — offline, private, single file. All data stays in your browser.",
+    m_bad_input:"Enter at least two numeric coefficients.",
+    m_leadzero:"Leading coefficient is $0$ — dropped it; degree reduced.",
+    m_nonint:"Non-integer coefficients detected — rational root search may be limited; using numeric methods.",
+    m_copied:"Copied to clipboard.", m_sharecopied:"Share link copied.",
+    m_cleared:"History cleared.", m_imported:"History imported.",
+    r_rational:"Rational roots", r_irrational:"Irrational roots (approx.)",
+    r_complex:"Complex roots", r_none:"none", r_factor:"Factorization",
+    r_remainder:"Remainder", r_nofactor:"No rational roots found; polynomial handled numerically.",
+    st_bringdown:"Bring down the leading coefficient: ${v}$.",
+    st_mul:"Multiply ${a}$ by $r={r} \\to {p}$. Add to next coefficient ${c} \\to {s}$.",
+    st_mul_detail:"Multiply root $r={r}$ by last sum ${sum} \\to$ product ${p}$",
+    st_sum_detail:"Add coefficient ${c} +$ product ${p} \\to$ sum ${s}$",
+    st_rem:"Final value ${v}$ is the remainder. Zero remainder means $r={r}$ is a root.",
+    st_divby:"Dividing by $(x - {r})$:",
+    fb_correct:"Correct! $r$ is a root, remainder $0$. +{p} points.",
+    fb_correct_r:"Correct! Remainder is ${rem}$, table is right. +{p} points.",
+    fb_wrong_cell:"Cell {i} is ${got}$ but should be ${exp}$. {why}",
+    fb_why_prod:"That cell is a product: previous sum $\\times r$.",
+    fb_why_sum:"That cell is a sum: coefficient $+$ product above.",
+    fb_empty:"Fill every cell first.",
+    hint_first:"Start by bringing the first coefficient straight down.",
+    hint_prod:"Next product = last sum (${s}) \\times r ({r}) = {p}$.",
+    hint_sum:"Next sum = coefficient (${c}) +$ product (${p}) = {s}$.",
+    hint_done:"You've filled it — hit Verify!",
+    revealed:"Answer revealed. Streak reset.",
+    learn:`<h3>1. Synthetic Division (Ruffini's Rule)</h3><p>Ruffini's rule is an efficient method for dividing a polynomial $P(x)$ by a linear binomial of the form $(x - a)$.</p><div class="learn-box">Given $P(x) = a_n x^n + a_{n-1} x^{n-1} + \\dots + a_0$, synthetic division allows finding the quotient $Q(x)$ and remainder $R$ such that: <br/>$$P(x) = (x - a) \\cdot Q(x) + R$$</div><h3>2. Remainder Theorem</h3><p>The <strong>Remainder Theorem</strong> establishes that evaluating $P(x)$ at $x = a$ directly yields the remainder of dividing $P(x)$ by $(x - a)$.</p><div class="learn-box success">$$P(a) = R$$</div><h3>3. Factor Theorem</h3><p>The <strong>Factor Theorem</strong> states that $(x - a)$ is a linear factor of $P(x)$ if and only if $P(a) = 0$ (i.e., the remainder $R = 0$).</p><h3>4. Rational Root Theorem</h3><p>For integer coefficients, any rational root $x = \\frac{p}{q}$ in lowest terms satisfies:</p><ul><li>$p$ divides the constant term $a_0$.</li><li>$q$ divides the leading coefficient $a_n$.</li></ul>`
+  },
+  es: {
+    _name:"Español", nav_history:"Historial",
+    tab_resolver:"Resolver", tab_remainder:"Teorema Resto", tab_factor:"Teorema Factor", tab_rational:"Raíces Racionales (p/q)", tab_builder:"Constructor", tab_quiz:"Desafío Quiz", tab_sandbox:"Práctica", tab_learn:"Aprender",
+    res_title:"Resolver un polinomio",
+    res_hint:"Introduce los coeficientes de mayor a menor grado, separados por espacios o comas.",
+    res_coef:"Coeficientes (mayor → menor grado)",
+    res_example:"Ejemplo: 1 -6 11 -6  →  $x^3 - 6x^2 + 11x - 6$",
+    res_solve:"Resolver", res_share:"Copiar enlace", res_print:"Imprimir / PDF",
+    res_polyprev:"Polinomio", res_results:"Resultados",
+    res_results_hint:"Raíces racionales, irracionales y complejas + factorización completa.",
+    res_copyfact:"Copiar factorización", res_copyroots:"Copiar raíces",
+    res_steps:"Paso a paso", res_steps_hint:"Cada división sintética, explicada.",
+    res_graph:"Gráfica", res_graph_hint:"Raíces reales marcadas en el eje x.",
+    res_resetview:"Restablecer vista", res_zoomhint:"Desliza o pellizca para zoom · arrastra para mover · doble clic para restablecer.",
+    r_mult:"multiplicidad",
+    rem_title:"Evaluador del Teorema del Resto",
+    rem_hint:"El Teorema del Resto establece que el resto de dividir $P(x)$ entre $(x - a)$ es idéntico a calcular $P(a)$.",
+    rem_aval:"Valor de 'a' (divisor $x - a$)",
+    rem_calc:"Evaluar P(a) y Resto",
+    rem_result_title:"Verificación del Resto",
+    rem_result_hint:"Sustitución directa vs. División sintética (Ruffini).",
+    rem_step_direct:"Sustitución directa paso a paso",
+    rem_step_ruffini:"División Sintética (Ruffini)",
+    rem_match_yes:"¡Coincidencia confirmada! $P({a}) = {rem}$ y el Resto $R = {rem}$.",
+    fac_title:"Comprobador del Teorema del Factor",
+    fac_hint:"Un binomio $(x - a)$ es factor de $P(x)$ si y solo si $P(a) = 0$ (Resto $R = 0$).",
+    fac_aval:"Candidato a raíz 'a' (para binomio $x - a$)",
+    fac_check:"Comprobar Factor",
+    fac_result_title:"Conclusión de Factorización",
+    fac_result_hint:"Determina si la división es exacta.",
+    fac_is_factor:"$(x - {a})$ SÍ es un factor de $P(x)$ porque $P({a}) = 0$.",
+    fac_not_factor:"$(x - {a})$ NO es un factor de $P(x)$ porque $P({a}) = {rem} \\neq 0$.",
+    fac_quotient:"Polinomio Cociente $Q(x)$:",
+    rat_title:"Calculadora Teorema Raíces Racionales (p/q)",
+    rat_hint:"Obtén todos los posibles divisores $p$ (término independiente) y $q$ (coeficiente principal).",
+    rat_calc:"Calcular Candidatos p/q",
+    rat_candidates_title:"Candidatos y Verificación",
+    rat_candidates_hint:"Haz clic en cualquier candidato $\\pm(p/q)$ para comprobar si $P(r) = 0$.",
+    rat_div_p:"Divisores de $p$ (término const $= {a0}$):",
+    rat_div_q:"Divisores de $q$ (coef. principal $= {an}$):",
+    rat_cands_label:"Candidatos $\\pm(p/q)$ (los resaltados son raíces):",
+    rat_zero_const:"El término independiente es $0$. $x = 0$ es una raíz directa. Divídelo entre $x$ para analizar el resto.",
+    rat_nonint_err:"El Teorema de Raíces Racionales requiere coeficientes enteros. Se detectaron números decimales.",
+    bld_title:"Constructor de Polinomios",
+    bld_hint:"Define las raíces deseadas y genera el polinomio expandido resultante.",
+    bld_roots_label:"Raíces separadas por espacio (ej: -2 1 3)",
+    bld_lead_label:"Coeficiente Principal ($a_n$)",
+    bld_build:"Construir Polinomio",
+    bld_result_title:"Polinomio Expandido",
+    bld_result_hint:"Resultado simplificado listo para enviar a resolver o practicar.",
+    bld_send_solver:"Enviar a Solucionador",
+    bld_send_practice:"Enviar a Práctica",
+    bld_err_input:"Introduce raíces válidas separadas por espacios.",
+    quiz_title:"Desafío Quiz de Ruffini",
+    quiz_hint:"Resuelve ejercicios con límite de tiempo y evalúa tu precisión.",
+    quiz_time:"Tiempo", quiz_score:"Aciertos", quiz_start:"Comenzar Desafío",
+    quiz_current_title:"Pregunta Actual",
+    quiz_prompt_start:"Pulsa 'Comenzar Desafío' para iniciar.",
+    quiz_time_up:"¡Tiempo agotado! Tu puntuación final es {score} aciertos.",
+    quiz_question:"¿Cuál es el resto $R$ de dividir $P(x) = {poly}$ entre $(x {r})$?",
+    sb_title:"Practica la tabla",
+    sb_hint:"Elige una dificultad o define tu polinomio y divisor $r$, luego completa la tabla de Ruffini.",
+    sb_diff:"Dificultad", sb_generate:"Generar problema", sb_coef:"Coeficientes",
+    sb_r:"Divisor $r$ (para $x - r$)", sb_chips:"Divisores rápidos", sb_build:"Construir tabla",
+    sb_scoreT:"Tu puntuación", sb_score_hint:"Las verificaciones correctas aumentan tu racha.",
+    sb_score:"Puntos", sb_streak:"Racha", sb_best:"Mejor",
+    sb_target:"Completa la tabla y pulsa Verificar.",
+    sb_table:"Tabla de Ruffini", sb_table_hint:"Baja, multiplica por $r$, suma. Pulsa Enter o Tab para saltar entre celdas.",
+    sb_verify:"Verificar", sb_hint2:"Pista", sb_reveal:"Ver respuesta",
+    ln_title:"Guía Completa: Regla de Ruffini y Teoremas Fundamentales",
+    hist_title:"Historial", hist_json:"Exportar JSON", hist_csv:"Exportar CSV",
+    hist_import:"Importar", hist_clear:"Borrar",
+    footer:"RUFFINI://LAB v3 — sin conexión, privado, un solo archivo. Todo se queda en tu navegador.",
+    m_bad_input:"Introduce al menos dos coeficientes numéricos.",
+    m_leadzero:"El coeficiente principal es $0$ — se eliminó; grado reducido.",
+    m_nonint:"Se detectaron coeficientes no enteros — la búsqueda racional puede ser limitada; se usan métodos numéricos.",
+    m_copied:"Copiado al portapapeles.", m_sharecopied:"Enlace copiado.",
+    m_cleared:"Historial borrado.", m_imported:"Historial importado.",
+    r_rational:"Raíces racionales", r_irrational:"Raíces irracionales (aprox.)",
+    r_complex:"Raíces complejas", r_none:"ninguna", r_factor:"Factorización",
+    r_remainder:"Resto", r_nofactor:"No se hallaron raíces racionales; se trató numéricamente.",
+    st_bringdown:"Baja el coeficiente principal: ${v}$.",
+    st_mul:"Multiplica ${a}$ por $r={r} \\to {p}$. Suma al siguiente coeficiente ${c} \\to {s}$.",
+    st_mul_detail:"Multiplicar raíz $r={r}$ por última suma ${sum} \\to$ producto ${p}$",
+    st_sum_detail:"Sumar coeficiente ${c} +$ producto ${p} \\to$ suma ${s}$",
+    st_rem:"El valor final ${v}$ es el resto. Resto cero significa que $r={r}$ es raíz.",
+    st_divby:"Dividiendo por $(x - {r})$:",
+    fb_correct:"¡Correcto! $r$ es raíz, resto $0$. +{p} puntos.",
+    fb_correct_r:"¡Correcto! El resto es ${rem}$, la tabla está bien. +{p} puntos.",
+    fb_wrong_cell:"La celda {i} es ${got}$ pero debería ser ${exp}$. {why}",
+    fb_why_prod:"Esa celda es un producto: suma anterior $\\times r$.",
+    fb_why_sum:"Esa celda es una suma: coeficiente $+$ producto de arriba.",
+    fb_empty:"Primero rellena todas las celdas.",
+    hint_first:"Empieza bajando el primer coeficiente tal cual.",
+    hint_prod:"Siguiente producto = última suma (${s}) \\times r ({r}) = {p}$.",
+    hint_sum:"Siguiente suma = coeficiente (${c}) +$ producto (${p}) = {s}$.",
+    hint_done:"Ya está completa — ¡pulsa Verificar!",
+    revealed:"Respuesta revelada. Racha reiniciada.",
+    learn:`<h3>1. Regla de Ruffini (División Sintética)</h3><p>La regla de Ruffini permite dividir de forma rápida un polinomio $P(x)$ entre un binomio de forma $(x - a)$.</p><div class="learn-box">Para $P(x) = a_n x^n + a_{n-1} x^{n-1} + \\dots + a_0$, obtenemos un cociente $Q(x)$ y un resto $R$ tal que: <br/>$$P(x) = (x - a) \\cdot Q(x) + R$$</div><h3>2. Teorema del Resto</h3><p>El <strong>Teorema del Resto</strong> establece que evaluar el polinomio $P(x)$ en $x = a$ coincide exactamente con el resto $R$ de la división sintética entre $(x - a)$.</p><div class="learn-box success">$$P(a) = R$$</div><h3>3. Teorema del Factor</h3><p>El binomio $(x - a)$ es un factor de $P(x)$ si y solo si la evaluación da cero ($P(a) = 0$), lo que significa que el resto $R$ es cero.</p><h3>4. Teorema de las Raíces Racionales</h3><p>Dada la ecuación con coeficientes enteros, las posibles raíces racionales en forma de fracción irreducible $x = \\frac{p}{q}$ satisfacen:</p><ul><li>$p$ es divisor del término independiente $a_0$.</li><li>$q$ es divisor del coeficiente principal $a_n$.</li></ul>`
+  },
+  eu: {
+    _name:"Euskara", nav_history:"Historia",
+    tab_resolver:"Ebatzi", tab_remainder:"Hondarraren Teorema", tab_factor:"Faktorearen Teorema", tab_rational:"Erro Arrazionalak (p/q)", tab_builder:"Eraikitzailea", tab_quiz:"Galdetegi Erronka", tab_sandbox:"Praktikatu", tab_learn:"Ikasi",
+    res_title:"Ebatzi polinomio bat", res_hint:"Sartu koefzienteak maila handienetik txikienera, zuriunez edo komaz bereizita.",
+    res_coef:"Koefizienteak", res_example:"Adibidez: 1 -6 11 -6 → $x^3 - 6x^2 + 11x - 6$",
+    res_solve:"Ebatzi", res_share:"Kopiatu esteka", res_print:"Inprimatu / PDF",
+    res_polyprev:"Polinomioa", res_results:"Emaitzak", res_results_hint:"Erro arrazionalak, irrazionalak eta konplexuak + faktorizazioa.",
+    res_copyfact:"Kopiatu faktorizazioa", res_copyroots:"Kopiatu erroak",
+    res_steps:"Pausoz pauso", res_steps_hint:"Ruffiniren zatiketa bakoitza, azalduta.",
+    res_graph:"Grafikoa", res_graph_hint:"Erro errealak x ardatzean markatuta.",
+    res_resetview:"Berrezarri bista", res_zoomhint:"Mugitu, handitu edo txikitu grafikoa.",
+    r_mult:"anizkoiztasuna", rem_title:"Hondarraren Teorema", rem_hint:"$P(x)$ polinomioa $(x - a)$ bidez zatitzearen hondarra $P(a)$ kalkulatzearen berdina da.",
+    rem_aval:"'a' balioa", rem_calc:"Kalkulatu P(a) eta Hondarra", rem_result_title:"Hondarraren Egiaztapena",
+    rem_result_hint:"Zuzeneko ordezkapena vs Ruffini.", rem_step_direct:"Zuzeneko Ordezkapena",
+    rem_step_ruffini:"Ruffiniren Zatiketa", rem_match_yes:"Bat dator! $P({a}) = {rem}$ eta Hondarra $R = {rem}$.",
+    fac_title:"Faktorearen Teorema", fac_hint:"$(x - a)$ $P(x)$-ren faktorea da baldin eta soilik baldin $P(a) = 0$ bada.",
+    fac_aval:"Erro hautagaia 'a'", fac_check:"Egiaztatu Faktorea", fac_result_title:"Faktorizazioaren Ondorioa",
+    fac_result_hint:"Zatiketa zehatza den zehaztu.", fac_is_factor:"$(x - {a})$ $P(x)$-ren faktorea DA, $P({a}) = 0$ delako.",
+    fac_not_factor:"$(x - {a})$ EZ da $P(x)$-ren faktorea, $P({a}) = {rem} \\neq 0$ delako.", fac_quotient:"Zatidura $Q(x)$:",
+    rat_title:"Erro Arrazionalen Kalkulagailua (p/q)",
+    rat_hint:"Aurkitu $p$ (gai independentea) eta $q$ (koefiziente nagusia) zatitzaile posible guztiak.",
+    rat_calc:"Kalkulatu p/q hautagaiak",
+    rat_candidates_title:"Hautagaiak eta Egiaztapena",
+    rat_candidates_hint:"Egin klik edozein $\\pm(p/q)$ hautagaitan $P(r) = 0$ den egiaztatzeko.",
+    rat_div_p:"p-ren zatitzaileak (gai konstantea $= {a0}$):",
+    rat_div_q:"q-ren zatitzaileak (koef. nagusia $= {an}$):",
+    rat_cands_label:"$\\pm(p/q)$ hautagaiak (nabarmendutakoak erroak dira):",
+    rat_zero_const:"Gai konstantea $0$ da. $x = 0$ zuzeneko erroa da. Zaitu $x$ bidez gainerakoa aztertzeko.",
+    rat_nonint_err:"Erro Arrazionalen Teorematarako koefiziente osoak behar dira.",
+    bld_title:"Polinomio Eraikitzailea",
+    bld_hint:"Zehaztu nahi dituzun erroak eta sortu polinomio garatua.",
+    bld_roots_label:"Erroak zuriunez bereizita (adib.: -2 1 3)",
+    bld_lead_label:"Koefiziente Nagusia ($a_n$)",
+    bld_build:"Eraiki Polinomioa",
+    bld_result_title:"Polinomio Garatua",
+    bld_result_hint:"Emaitza sinplifikatua ebazteko edo praktikatzeko prest.",
+    bld_send_solver:"Bidali Ebaztera",
+    bld_send_practice:"Bidali Praktikara",
+    bld_err_input:"Sartu baliozko erroak zuriunez bereizita.",
+    quiz_title:"Ruffini Galdetegi Erronka",
+    quiz_hint:"Ebatzi ariketak denbora-mugarekin eta probatu zure zehaztasuna.",
+    quiz_time:"Denbora", quiz_score:"Ahitzeak", quiz_start:"Hasi Erronka",
+    quiz_current_title:"Uneko Galdera",
+    quiz_prompt_start:"Sakatu 'Hasi Erronka' hasteko.",
+    quiz_time_up:"Denbora amaitu da! Zure azken puntuazioa {score} ahitze da.",
+    quiz_question:"Zein da $R$ hondarra $P(x) = {poly}$ $(x {r})$ bidez zatitzean?",
+    sb_title:"Praktikatu taula", sb_hint:"Aukeratu zailtasun bat eta osatu Ruffiniren taula.",
+    sb_diff:"Zailtasuna", sb_generate:"Sortu ariketa", sb_coef:"Koefizienteak", sb_r:"Zatitzailea $r$",
+    sb_chips:"Zatitzaile azkarrak", sb_build:"Eraiki taula", sb_scoreT:"Zure puntuazioa", sb_score_hint:"Erantzun zuzenek bolada handitzen dute.",
+    sb_score:"Puntuak", sb_streak:"Bolada", sb_best:"Onena", sb_target:"Osatu taula eta Egiaztatu.",
+    sb_table:"Ruffiniren taula", sb_table_hint:"Jaitsi, biderkatu $r$-z, batu.",
+    sb_verify:"Egiaztatu", sb_hint2:"Pista", sb_reveal:"Ikusi erantzuna",
+    ln_title:"Ruffiniren Erregela eta Teorema Nagusiak", hist_title:"Historia", hist_json:"Esportatu JSON", hist_csv:"Esportatu CSV",
+    hist_import:"Inportatu", hist_clear:"Garbitu", footer:"RUFFINI://LAB v3 — lineaz kanpo, pribatua.",
+    m_bad_input:"Sartu gutxienez bi koefiziente.", m_leadzero:"Koefiziente nagusia $0$ da — ezabatu da.",
+    m_nonint:"Koefiziente ez-osoak detektatu dira.", m_copied:"Kopiatuta.", m_sharecopied:"Esteka kopiatuta.",
+    m_cleared:"Historia garbituta.", m_imported:"Historia inportatuta.",
+    r_rational:"Erro arrazionalak", r_irrational:"Erro irrazionalak", r_complex:"Erro konplexuak",
+    r_none:"bat ere ez", r_factor:"Faktorizazioa", r_remainder:"Hondarra", r_nofactor:"Ez da erro arrazionalik aurkitu.",
+    st_bringdown:"Jaitsi lehenengo koefizientea: ${v}$.", st_mul:"Biderkatu ${a}$ $r={r}$ bidez $\\to {p}$. Batu hurrengoarekin ${c} \\to {s}$.",
+    st_mul_detail:"Biderkatu $r={r}$ erroa azken batura ${sum}$ bidez $\\to$ biderkadura ${p}$",
+    st_sum_detail:"Batu koefizientea ${c} +$ biderkadura ${p} \\to$ batura ${s}$",
+    st_rem:"Azken balioa ${v}$ hondarra da. Hondar zero $r={r}$ erroa dela esan nahi du.", st_divby:"$(x - {r})$ bidez zatituz:",
+    fb_correct:"Zuzena! $r$ erro bat da, hondarra $0$. +{p} puntu.", fb_correct_r:"Zuzena! Hondarra ${rem}$ da. +{p} puntu.",
+    fb_wrong_cell:"{i}. gelaxka ${got}$ da, baina ${exp}$ izan behar luke. {why}",
+    fb_why_prod:"Gelaxka hori biderkadura bat da: aurreko batura $\\times r$.", fb_why_sum:"Gelaxka hori batura bat da: koefizientea $+$ biderkadura.",
+    fb_empty:"Lehenik bete gelaxka guztiak.", hint_first:"Hasi lehen koefizientea jaitsiz.",
+    hint_prod:"Hurrengo biderkadura = azken batura (${s}) \\times r ({r}) = {p}.", hint_sum:"Hurrengo batura = koefizientea (${c}) +$ productu (${p}) = {s}.",
+    hint_done:"Osoa dago — Egiaztatu!", revealed:"Erantzuna erakutsita. Bolada galdu da.",
+    learn:`<h3>1. Ruffiniren Erregela</h3><p>$P(x)$ polinomioa $(x - a)$ erako binomio baten bidez azkar zatitzeko metodoa da.</p><div class="learn-box">$$P(x) = (x - a) \\cdot Q(x) + R$$</div><h3>2. Hondarraren Teorema</h3><div class="learn-box success">$$P(a) = R$$</div>`
+  },
+  gl: {
+    _name:"Galego", nav_history:"Historial",
+    tab_resolver:"Resolver", tab_remainder:"Teorema Resto", tab_factor:"Teorema Factor", tab_rational:"Raíces Racionais (p/q)", tab_builder:"Constructor", tab_quiz:"Desafío Quiz", tab_sandbox:"Práctica", tab_learn:"Aprender",
+    res_title:"Resolver un polinomio", res_hint:"Introduce os coeficientes de maior a menor grao, separados por espazos ou comas.",
+    res_coef:"Coeficientes", res_example:"Exemplo: 1 -6 11 -6 → $x^3 - 6x^2 + 11x - 6$",
+    res_solve:"Resolver", res_share:"Copiar ligazón", res_print:"Imprimir / PDF",
+    res_polyprev:"Polinomio", res_results:"Resultados", res_results_hint:"Raíces racionais, irracionais e complexas + factorización.",
+    res_copyfact:"Copiar factorización", res_copyroots:"Copiar raíces",
+    res_steps:"Paso a paso", res_steps_hint:"Cada división sintética explicada.",
+    res_graph:"Gráfica", res_graph_hint:"Raíces reais marcadas no eixe x.",
+    res_resetview:"Restablecer vista", res_zoomhint:"Desliza para zoom.",
+    r_mult:"multiplicidade", rem_title:"Teorema do Resto", rem_hint:"O resto de dividir $P(x)$ entre $(x - a)$ é igual a $P(a)$.",
+    rem_aval:"Valor de 'a'", rem_calc:"Avaliar P(a) e Resto", rem_result_title:"Verificación do Resto",
+    rem_result_hint:"Sustitución directa vs. Ruffini.", rem_step_direct:"Sustitución directa",
+    rem_step_ruffini:"División Sintética (Ruffini)", rem_match_yes:"Coincidencia! $P({a}) = {rem}$ e Resto $R = {rem}$.",
+    fac_title:"Comprobador do Teorema do Factor", fac_hint:"$(x - a)$ é factor de $P(x)$ se e só se $P(a) = 0$.",
+    fac_aval:"Candidato 'a'", fac_check:"Comprobar Factor", fac_result_title:"Conclusión",
+    fac_result_hint:"Determina se a división é exacta.", fac_is_factor:"$(x - {a})$ SÍ é un factor de $P(x)$ porque $P({a}) = 0$.",
+    fac_not_factor:"$(x - {a})$ NON é un factor de $P(x)$ porque $P({a}) = {rem} \\neq 0$.", fac_quotient:"Polinomio Cociente $Q(x)$:",
+    rat_title:"Calculadora Teorema Raíces Racionais (p/q)",
+    rat_hint:"Obtén tódolos posibles divisores $p$ (término independente) e $q$ (coeficiente principal).",
+    rat_calc:"Calcular Candidatos p/q",
+    rat_candidates_title:"Candidatos e Verificación",
+    rat_candidates_hint:"Fai clic en calquera candidato $\\pm(p/q)$ para comprobar se $P(r) = 0$.",
+    rat_div_p:"Divisores de $p$ (término const $= {a0}$):",
+    rat_div_q:"Divisores de $q$ (coef. principal $= {an}$):",
+    rat_cands_label:"Candidatos $\\pm(p/q)$ (os destacadas son raíces):",
+    rat_zero_const:"O término independente é $0$. $x = 0$ é unha raíz directa.",
+    rat_nonint_err:"O Teorema de Raíces Racionais require coeficientes meiros.",
+    bld_title:"Constructor de Polinomios",
+    bld_hint:"Define as raíces desexadas e xera o polinomio expandido.",
+    bld_roots_label:"Raíces separadas por espazo (ex: -2 1 3)",
+    bld_lead_label:"Coeficiente Principal ($a_n$)",
+    bld_build:"Construír Polinomio",
+    bld_result_title:"Polinomio Expandido",
+    bld_result_hint:"Resultado simplificado listo para resolver ou practicar.",
+    bld_send_solver:"Enviar a Solucionador",
+    bld_send_practice:"Enviar a Práctica",
+    bld_err_input:"Introduce raíces válidas separadas por espazos.",
+    quiz_title:"Desafío Quiz de Ruffini",
+    quiz_hint:"Resolve exercicios con límite de tempo e avalía a túa precisión.",
+    quiz_time:"Tempo", quiz_score:"Acentos", quiz_start:"Comezar Desafío",
+    quiz_current_title:"Pregunta Actual",
+    quiz_prompt_start:"Preme 'Comezar Desafío' para iniciar.",
+    quiz_time_up:"Tempo esgotado! A túa puntuación final é de {score} acentos.",
+    quiz_question:"Cal é o resto $R$ de dividir $P(x) = {poly}$ entre $(x {r})$?",
+    sb_title:"Practica a táboa", sb_hint:"Escolle dificultade e completa a táboa de Ruffini.",
+    sb_diff:"Dificultade", sb_generate:"Xerar problema", sb_coef:"Coeficientes", sb_r:"Divisor $r$",
+    sb_chips:"Divisores rápidos", sb_build:"Construír táboa", sb_scoreT:"A túa puntuación", sb_score_hint:"As respostas correctas aumentan a racha.",
+    sb_score:"Puntos", sb_streak:"Racha", sb_best:"Mellor", sb_target:"Completa a táboa e premers en Verificar.",
+    sb_table:"Táboa de Ruffini", sb_table_hint:"Baixa, multiplica por $r$, suma.",
+    sb_verify:"Verificar", sb_hint2:"Pista", sb_reveal:"Ver resposta",
+    ln_title:"Guía da Regra de Ruffini e Teoremas Matemáticos", hist_title:"Historial", hist_json:"Exportar JSON", hist_csv:"Exportar CSV",
+    hist_import:"Importar", hist_clear:"Borrar", footer:"RUFFINI://LAB v3 — sen conexión, privado.",
+    m_bad_input:"Introduce polo menos dous coeficientes.", m_leadzero:"Coeficiente principal é $0$ — eliminado.",
+    m_nonint:"Detectáronse coeficientes non meiros.", m_copied:"Copiado.", m_sharecopied:"Ligazón copiada.",
+    m_cleared:"Historial borrado.", m_imported:"Historial importado.",
+    r_rational:"Raíces racionais", r_irrational:"Raíces irracionais", r_complex:"Raíces complexas",
+    r_none:"ningunha", r_factor:"Factorización", r_remainder:"Resto", r_nofactor:"Non se atoparon raíces racionais.",
+    st_bringdown:"Baixa o primeiro coeficiente: ${v}$.", st_mul:"Multiplica ${a}$ por $r={r} \\to {p}$. Suma a ${c} \\to {s}$.",
+    st_mul_detail:"Multiplicar raíz $r={r}$ pola última suma ${sum} \\to$ produto ${p}$",
+    st_sum_detail:"Sumar coeficiente ${c} +$ produto ${p} \\to$ suma ${s}$",
+    st_rem:"O valor final ${v}$ é o resto. Resto cero significa que $r={r}$ é raíz.", st_divby:"Dividindo por $(x - {r})$:",
+    fb_correct:"Correcto! $r$ é raíz, resto $0$. +{p} pts.", fb_correct_r:"Correcto! Resto é ${rem}$. +{p} pts.",
+    fb_wrong_cell:"A cela {i} é ${got}$ pero debería ser ${exp}$. {why}",
+    fb_why_prod:"É un produto: suma anterior $\\times r$.", fb_why_sum:"É unha suma: coeficiente $+$ produto.",
+    fb_empty:"Enche todas as celas.", hint_first:"Comeza baixando o primeiro coeficiente.",
+    hint_prod:"Produto = suma (${s}) \\times r ({r}) = {p}.", hint_sum:"Suma = coeficiente (${c}) +$ produto (${p}) = {s}.",
+    hint_done:"Completo — Premers en Verificar!", revealed:"Resposta revelada. Racha reiniciada.",
+    learn:`<h3>1. Regra de Ruffini</h3><p>Método rápido para dividir $P(x)$ entre $(x - a)$.</p><div class="learn-box">$$P(x) = (x - a) \\cdot Q(x) + R$$</div>`
+  },
+  fr: {
+    _name:"Français", nav_history:"Historique",
+    tab_resolver:"Résoudre", tab_remainder:"Théorème du Reste", tab_factor:"Théorème du Facteur", tab_rational:"Racines Rationnelles (p/q)", tab_builder:"Constructeur", tab_quiz:"Défi Quiz", tab_sandbox:"Entraînement", tab_learn:"Apprendre",
+    res_title:"Résoudre un polynôme", res_hint:"Entrez les coefficients du plus haut au plus bas degré, séparés par des espaces ou des virgules.",
+    res_coef:"Coefficients", res_example:"Exemple: 1 -6 11 -6 → $x^3 - 6x^2 + 11x - 6$",
+    res_solve:"Résoudre", res_share:"Copier le lien", res_print:"Imprimer / PDF",
+    res_polyprev:"Polynôme", res_results:"Résultats", res_results_hint:"Racines rationnelles, irrationnelles et complexes + factorisation.",
+    res_copyfact:"Copier factorisation", res_copyroots:"Copier racines",
+    res_steps:"Étape par étape", res_steps_hint:"Chaque division synthétique expliquée.",
+    res_graph:"Graphique", res_graph_hint:"Racines réelles marquées sur l'axe des x.",
+    res_resetview:"Réinitialiser vue", res_zoomhint:"Faites défiler ou pincez pour zoomer.",
+    r_mult:"multiplicité", rem_title:"Théorème du Reste", rem_hint:"Le reste de la division de $P(x)$ par $(x - a)$ est égal à $P(a)$.",
+    rem_aval:"Valeur de 'a'", rem_calc:"Évaluer P(a) et Reste", rem_result_title:"Vérification du Reste",
+    rem_result_hint:"Évaluation directe vs Ruffini.", rem_step_direct:"Évaluation Directe",
+    rem_step_ruffini:"Division Synthétique (Ruffini)", rem_match_yes:"Correspondance confirmée ! $P({a}) = {rem}$ et Reste $R = {rem}$.",
+    fac_title:"Théorème du Facteur", fac_hint:"$(x - a)$ est un facteur de $P(x)$ si et seulement si $P(a) = 0$.",
+    fac_aval:"Racine candidate 'a'", fac_check:"Vérifier Facteur", fac_result_title:"Conclusion de Factorisation",
+    fac_result_hint:"Déterminer la divisibilité exacte.", fac_is_factor:"$(x - {a})$ EST un facteur de $P(x)$ car $P({a}) = 0$.",
+    fac_not_factor:"$(x - {a})$ N'EST PAS un facteur de $P(x)$ car $P({a}) = {rem} \\neq 0$.", fac_quotient:"Polynôme Quotient $Q(x)$:",
+    rat_title:"Calculateur des Racines Rationnelles (p/q)",
+    rat_hint:"Obtenez tous les diviseurs $p$ (terme constant) et $q$ (coefficient principal).",
+    rat_calc:"Calculer les candidats p/q",
+    rat_candidates_title:"Candidats et Vérification",
+    rat_candidates_hint:"Cliquez sur n'importe quel candidat $\\pm(p/q)$ pour vérifier si $P(r) = 0$.",
+    rat_div_p:"Diviseurs de $p$ (terme const $= {a0}$):",
+    rat_div_q:"Diviseurs de $q$ (coeff principal $= {an}$):",
+    rat_cands_label:"Candidats $\\pm(p/q)$ (ceux en surbrillance sont des racines):",
+    rat_zero_const:"Le terme constant est $0$. $x = 0$ est une racine directe.",
+    rat_nonint_err:"Le théorème des racines rationnelles exige des coefficients entiers.",
+    bld_title:"Constructeur de Polynômes",
+    bld_hint:"Définissez les racines souhaitées et générez le polynôme développé.",
+    bld_roots_label:"Racines séparées par des espaces (ex: -2 1 3)",
+    bld_lead_label:"Coefficient Principal ($a_n$)",
+    bld_build:"Construire le Polynôme",
+    bld_result_title:"Polynôme Développé",
+    bld_result_hint:"Résultat simplifié prêt à être résolu ou pratiqué.",
+    bld_send_solver:"Envoyer au Solveur",
+    bld_send_practice:"Envoyer à l'Entraînement",
+    bld_err_input:"Entrez des racines valides séparées par des espaces.",
+    quiz_title:"Défi Quiz de Ruffini",
+    quiz_hint:"Résolvez des exercices chronométrés et évaluez votre précision.",
+    quiz_time:"Temps", quiz_score:"Score", quiz_start:"Commencer le Défi",
+    quiz_current_title:"Question Actuelle",
+    quiz_prompt_start:"Appuyez sur 'Commencer le Défi' pour débuter.",
+    quiz_time_up:"Temps écoulé ! Votre score final est de {score} bonnes réponses.",
+    quiz_question:"Quel est le reste $R$ de la division de $P(x) = {poly}$ par $(x {r})$ ?",
+    sb_title:"Pratiquer le tableau", sb_hint:"Choisissez une difficulté et remplissez le tableau de Ruffini.",
+    sb_diff:"Difficulté", sb_generate:"Générer problème", sb_coef:"Coefficients", sb_r:"Diviseur $r$",
+    sb_chips:"Diviseurs rapides", sb_build:"Construire tableau", sb_scoreT:"Votre score", sb_score_hint:"Les bonnes réponses augmentent votre série.",
+    sb_score:"Score", sb_streak:"Série", sb_best:"Meilleur", sb_target:"Remplissez le tableau et vérifiez.",
+    sb_table:"Tableau de Ruffini", sb_table_hint:"Descendez, multipliez par $r$, additionnez.",
+    sb_verify:"Vérifier", sb_hint2:"Indice", sb_reveal:"Voir réponse",
+    ln_title:"Guide Complet: Règle de Ruffini et Théorèmes", hist_title:"Historique", hist_json:"Exporter JSON", hist_csv:"Exporter CSV",
+    hist_import:"Importer", hist_clear:"Effacer", footer:"RUFFINI://LAB v3 — hors ligne, privé.",
+    m_bad_input:"Entrez au moins deux coefficients.", m_leadzero:"Coefficient principal est $0$ — supprimé.",
+    m_nonint:"Coefficients non entiers détectés.", m_copied:"Copié.", m_sharecopied:"Lien copié.",
+    m_cleared:"Historique effacé.", m_imported:"Historique importé.",
+    r_rational:"Racines rationnelles", r_irrational:"Racines irrationnelles", r_complex:"Racines complexes",
+    r_none:"aucun", r_factor:"Factorisation", r_remainder:"Reste", r_nofactor:"Aucune racine rationnelle trouvée.",
+    st_bringdown:"Descendre le coefficient : ${v}$.", st_mul:"Multiplier ${a}$ par $r={r} \\to {p}$. Ajouter au suivant ${c} \\to {s}$.",
+    st_mul_detail:"Multiplier racine $r={r}$ par dernière somme ${sum} \\to$ produit ${p}$",
+    st_sum_detail:"Additionner coefficient ${c} +$ produit ${p} \\to$ somme ${s}$",
+    st_rem:"Valeur finale ${v}$ est le reste. Un reste nul signifie que $r={r}$ est racine.", st_divby:"Division par $(x - {r})$:",
+    fb_correct:"Correct ! $r$ est racine, reste $0$. +{p} pts.", fb_correct_r:"Correct ! Reste ${rem}$. +{p} pts.",
+    fb_wrong_cell:"La cellule {i} est ${got}$ mais devrait être ${exp}$. {why}",
+    fb_why_prod:"C'est un produit: somme précédente $\\times r$.", fb_why_sum:"C'est une somme: coefficient $+$ produit.",
+    fb_empty:"Remplissez toutes les cellules.", hint_first:"Commencez par descendre le premier coefficient.",
+    hint_prod:"Produit = somme (${s}) \\times r ({r}) = {p}.", hint_sum:"Somme = coefficient (${c}) +$ produit (${p}) = {s}.",
+    hint_done:"C'est complet — Vérifiez !", revealed:"Réponse révélée. Série réinitialisée.",
+    learn:`<h3>1. Règle de Ruffini</h3><p>Division synthétique d'un polynôme $P(x)$ par un binôme du type $(x - a)$.</p><div class="learn-box">$$P(x) = (x - a) \\cdot Q(x) + R$$</div>`
+  },
+  de: {
+    _name:"Deutsch", nav_history:"Verlauf",
+    tab_resolver:"Lösen", tab_remainder:"Restsatz", tab_factor:"Faktorsatz", tab_rational:"Rationale Wurzeln (p/q)", tab_builder:"Builder", tab_quiz:"Quiz-Herausforderung", tab_sandbox:"Übung", tab_learn:"Lernen",
+    res_title:"Polynom lösen", res_hint:"Koeffizienten vom höchsten zum niedrigsten Grad eingeben, getrennt durch Leerzeichen/Kommas.",
+    res_coef:"Koeffizienten", res_example:"Beispiel: 1 -6 11 -6 → $x^3 - 6x^2 + 11x - 6$",
+    res_solve:"Lösen", res_share:"Link kopieren", res_print:"Drucken / PDF",
+    res_polyprev:"Polynom", res_results:"Ergebnisse", res_results_hint:"Rationale, irrationale und komplexe Wurzeln + Faktorisierung.",
+    res_copyfact:"Faktorisierung kopieren", res_copyroots:"Wurzeln kopieren",
+    res_steps:"Schritt-für-Schritt", res_steps_hint:"Jede Polynomdivision erklärt.",
+    res_graph:"Graph", res_graph_hint:"Reelle Wurzeln auf der X-Achse.",
+    res_resetview:"Ansicht zurücksetzen", res_zoomhint:"Scrollen oder kneifen zum Zoomen.",
+    r_mult:"Vielfachheit", rem_title:"Polynomrestsatz", rem_hint:"Der Rest der Division von $P(x)$ durch $(x - a)$ entspricht $P(a)$.",
+    rem_aval:"Wert von 'a'", rem_calc:"P(a) & Rest berechnen", rem_result_title:"Restüberprüfung",
+    rem_result_hint:"Direkte Auswertung vs. Ruffini.", rem_step_direct:"Direkte Auswertung",
+    rem_step_ruffini:"Synthetische Division (Ruffini)", rem_match_yes:"Übereinstimmung! $P({a}) = {rem}$ und Rest $R = {rem}$.",
+    fac_title:"Faktorsatz", fac_hint:"$(x - a)$ ist ein Faktor von $P(x)$ genau dann, wenn $P(a) = 0$.",
+    fac_aval:"Kandidat 'a'", fac_check:"Faktor prüfen", fac_result_title:"Faktorisierungs-Ergebnis",
+    fac_result_hint:"Genaue Teilbarkeit ermitteln.", fac_is_factor:"$(x - {a})$ IST ein Faktor, weil $P({a}) = 0$.",
+    fac_not_factor:"$(x - {a})$ ist KEIN Faktor, weil $P({a}) = {rem} \\neq 0$.", fac_quotient:"Quotienten-Polynom $Q(x)$:",
+    rat_title:"Rechner für Rationale Nullstellen (p/q)",
+    rat_hint:"Finde alle möglichen Teiler $p$ (Konstante) und $q$ (Leitkoeffizient).",
+    rat_calc:"Kandidaten p/q berechnen",
+    rat_candidates_title:"Kandidaten & Überprüfung",
+    rat_candidates_hint:"Klicke auf einen $\\pm(p/q)$ Kandidaten um $P(r) = 0$ zu prüfen.",
+    rat_div_p:"Teiler von $p$ (Konstante $= {a0}$):",
+    rat_div_q:"Teiler von $q$ (Leitkoeffizient $= {an}$):",
+    rat_cands_label:"Kandidaten $\\pm(p/q)$ (hervorgehobene sind Nullstellen):",
+    rat_zero_const:"Konstante ist $0$. $x = 0$ ist direkt eine Nullstelle.",
+    rat_nonint_err:"Der Satz über rationale Nullstellen erfordert ganzzahlige Koeffizienten.",
+    bld_title:"Polynom-Builder",
+    bld_hint:"Bestimme gewünschte Nullstellen und erstelle das Polynom.",
+    bld_roots_label:"Nullstellen getrennt durch Leerzeichen (z.B. -2 1 3)",
+    bld_lead_label:"Leitkoeffizient ($a_n$)",
+    bld_build:"Polynom erstellen",
+    bld_result_title:"Ausmultipliziertes Polynom",
+    bld_result_hint:"Vereinfachtes Ergebnis bereit zum Lösen oder Üben.",
+    bld_send_solver:"An Löser senden",
+    bld_send_practice:"An Übung senden",
+    bld_err_input:"Gültige Nullstellen getrennt durch Leerzeichen eingeben.",
+    quiz_title:"Ruffini Quiz-Herausforderung",
+    quiz_hint:"Löse Aufgaben gegen die Zeit und teste deine Genauigkeit.",
+    quiz_time:"Zeit", quiz_score:"Punkte", quiz_start:"Herausforderung starten",
+    quiz_current_title:"Aktuelle Frage",
+    quiz_prompt_start:"Klicke auf 'Herausforderung starten' um zu beginnen.",
+    quiz_time_up:"Zeit abgelaufen! Deine Endpunktzahl ist {score} richtige Antworten.",
+    quiz_question:"Was ist der Rest $R$ bei der Division von $P(x) = {poly}$ durch $(x {r})$?",
+    sb_title:"Tabelle üben", sb_hint:"Wähle einen Schwierigkeitsgrad und fülle die Ruffini-Tabelle aus.",
+    sb_diff:"Schwierigkeit", sb_generate:"Problem generieren", sb_coef:"Koeffizienten", sb_r:"Divisor $r$",
+    sb_chips:"Schnelle Divisoren", sb_build:"Tabelle erstellen", sb_scoreT:"Deine Punktzahl", sb_score_hint:"Richtige Antworten erhöhen die Serie.",
+    sb_score:"Punkte", sb_streak:"Serie", sb_best:"Beste", sb_target:"Tabelle füllen und Prüfen.",
+    sb_table:"Ruffini-Tabelle", sb_table_hint:"Herunterziehen, mit $r$ multiplizieren, addieren.",
+    sb_verify:"Prüfen", sb_hint2:"Tipp", sb_reveal:"Antwort zeigen",
+    ln_title:"Handbuch: Ruffini-Schema und Polynomsätze", hist_title:"Verlauf", hist_json:"JSON exportieren", hist_csv:"CSV exportieren",
+    hist_import:"Importieren", hist_clear:"Löschen", footer:"RUFFINI://LAB v3 — offline, privat.",
+    m_bad_input:"Mindestens zwei Koeffizienten eingeben.", m_leadzero:"Leitkoeffizient ist $0$ — entfernt.",
+    m_nonint:"Nicht-ganzzahlige Koeffizienten erkannt.", m_copied:"Kopiert.", m_sharecopied:"Link kopiert.",
+    m_cleared:"Verlauf gelöscht.", m_imported:"Verlauf importiert.",
+    r_rational:"Rationale Wurzeln", r_irrational:"Irrationale Wurzeln", r_complex:"Komplexe Wurzeln",
+    r_none:"keine", r_factor:"Faktorisierung", r_remainder:"Rest", r_nofactor:"Keine rationalen Wurzeln gefunden.",
+    st_bringdown:"Ersten Koeffizienten herunterziehen: ${v}$.", st_mul:"Multipliziere ${a}$ mit $r={r} \\to {p}$. Addiere zu ${c} \\to {s}$.",
+    st_mul_detail:"Wurzel $r={r}$ mit letzter Summe ${sum}$ multiplizieren $\\to$ Produkt ${p}$",
+    st_sum_detail:"Koeffizient ${c} +$ Produkt ${p}$ addieren $\\to$ Summe ${s}$",
+    st_rem:"Letzter Wert ${v}$ ist der Rest. Rest Null bedeutet $r={r}$ ist Wurzel.", st_divby:"Division durch $(x - {r})$:",
+    fb_correct:"Richtig! $r$ ist Wurzel, Rest $0$. +{p} Pkt.", fb_correct_r:"Richtig! Rest ist ${rem}$. +{p} Pkt.",
+    fb_wrong_cell:"Zelle {i} ist ${got}$, sollte aber ${exp}. {why}",
+    fb_why_prod:"Dies ist ein Produkt: vorherige Summe $\\times r$.", fb_why_sum:"Dies ist eine Summe: Koeffizient $+$ Produkt.",
+    fb_empty:"Alle Zellen ausfüllen.", hint_first:"Ziehe zuerst den ersten Koeffizienten herunter.",
+    hint_prod:"Produkt = Summe (${s}) \\times r ({r}) = {p}.", hint_sum:"Summe = Koeffizient (${c}) +$ Produkt (${p}) = {s}.",
+    hint_done:"Fertig ausgefüllt — Prüfen!", revealed:"Antwort gezeigt. Serie zurückgesetzt.",
+    learn:`<h3>1. Horner-Schema (Ruffini)</h3><p>Schnelle Division eines Polynoms $P(x)$ durch $(x - a)$.</p><div class="learn-box">$$P(x) = (x - a) \\cdot Q(x) + R$$</div>`
+  },
+  pl: {
+    _name:"Polski", nav_history:"Historia",
+    tab_resolver:"Rozwiąż", tab_remainder:"Twierdzenie o reszcie", tab_factor:"Twierdzenie o czynniku", tab_rational:"Pierwiastki Wymierne (p/q)", tab_builder:"Kreator", tab_quiz:"Wyzwanie Quiz", tab_sandbox:"Ćwiczenia", tab_learn:"Nauka",
+    res_title:"Rozwiąż wielomian", res_hint:"Wprowadź współczynniki od najwyższego stopnia, oddzielone spacjami lub przecinkami.",
+    res_coef:"Współczynniki", res_example:"Przykład: 1 -6 11 -6 → $x^3 - 6x^2 + 11x - 6$",
+    res_solve:"Rozwiąż", res_share:"Kopiuj link", res_print:"Drukuj / PDF",
+    res_polyprev:"Wielomian", res_results:"Wyniki", res_results_hint:"Pierwiastki wymierne, niewymierne i zespolone + faktoryzacja.",
+    res_copyfact:"Kopiuj faktoryzację", res_copyroots:"Kopiuj pierwiastki",
+    res_steps:"Krok po kroku", res_steps_hint:"Każdy krok schematu Hornera/Ruffiniego.",
+    res_graph:"Wykres", res_graph_hint:"Rzeczywiste pierwiastki zaznaczone na osi x.",
+    res_resetview:"Zresetuj widok", res_zoomhint:"Przewijaj aby powiększyć.",
+    r_mult:"krotność", rem_title:"Twierdzenie o reszcie", rem_hint:"Reszta z dzielenia $P(x)$ przez $(x - a)$ wynosi $P(a)$.",
+    rem_aval:"Wartość 'a'", rem_calc:"Oblicz P(a) i resztę", rem_result_title:"Weryfikacja reszty",
+    rem_result_hint:"Bezpośrednie podstawienie vs Schemat Ruffiniego.", rem_step_direct:"Bezpośrednie podstawienie",
+    rem_step_ruffini:"Schemat Ruffiniego", rem_match_yes:"Zgodność! $P({a}) = {rem}$ oraz Reszta $R = {rem}$.",
+    fac_title:"Twierdzenie o czynniku", fac_hint:"$(x - a)$ jest czynnikiem $P(x)$ wtedy i tylko wtedy, gdy $P(a) = 0$.",
+    fac_aval:"Kandydat na pierwiastek 'a'", fac_check:"Sprawdź czynnik", fac_result_title:"Wniosek faktoryzacji",
+    fac_result_hint:"Określ dokładną podzielność.", fac_is_factor:"$(x - {a})$ JEST czynnikiem $P(x)$, ponieważ $P({a}) = 0$.",
+    fac_not_factor:"$(x - {a})$ NIE jest czynnikiem $P(x)$, ponieważ $P({a}) = {rem} \\neq 0$.", fac_quotient:"Wielomian ilorazowy $Q(x)$:",
+    rat_title:"Kalkulator Pierwiastków Wymiernych (p/q)",
+    rat_hint:"Znajdź dzielniki $p$ (wyraz wolny) i $q$ (najwyższy współczynnik).",
+    rat_calc:"Oblicz kandydatów p/q",
+    rat_candidates_title:"Kandydaci i Weryfikacja",
+    rat_candidates_hint:"Kliknij dowolnego kandydata $\\pm(p/q)$, aby sprawdzić $P(r) = 0$.",
+    rat_div_p:"Dzielniki $p$ (wyraz wolny $= {a0}$):",
+    rat_div_q:"Dzielniki $q$ (współczynnik wiodący $= {an}$):",
+    rat_cands_label:"Kandydaci $\\pm(p/q)$ (podświetlone to pierwiastki):",
+    rat_zero_const:"Wyraz wolny wynosi $0$. $x = 0$ jest bezpośrednim pierwiastkiem.",
+    rat_nonint_err:"Twierdzenie o pierwiastkach wymiernych wymaga współczynników całkowitych.",
+    bld_title:"Kreator Wielomianów",
+    bld_hint:"Określ żądane pierwiastki i wygeneruj wielomian rozminięty.",
+    bld_roots_label:"Pierwiastki oddzielone spacjami (np.: -2 1 3)",
+    bld_lead_label:"Współczynnik Wiodący ($a_n$)",
+    bld_build:"Zbuduj Wielomian",
+    bld_result_title:"Wielomian Rozwinięty",
+    bld_result_hint:"Uproszczony wynik gotowy do rozwiązania lub ćwiczeń.",
+    bld_send_solver:"Wyślij do Rozwiązywania",
+    bld_send_practice:"Wyślij do Ćwiczeń",
+    bld_err_input:"Wprowadź poprawne pierwiastki oddzielone spacjami.",
+    quiz_title:"Wyzwanie Quiz Ruffiniego",
+    quiz_hint:"Rozwiązuj zadania na czas i sprawdzaj swoją dokładność.",
+    quiz_time:"Czas", quiz_score:"Punkty", quiz_start:"Rozpocznij Wyzwanie",
+    quiz_current_title:"Aktualne Pytanie",
+    quiz_prompt_start:"Naciśnij 'Rozpocznij Wyzwanie', aby zacząć.",
+    quiz_time_up:"Czas minął! Twój końcowy wynik to {score} poprawnych odpowiedzi.",
+    quiz_question:"Jaka jest reszta $R$ z dzielenia $P(x) = {poly}$ przez $(x {r})$?",
+    sb_title:"Przećwicz schemat", sb_hint:"Wybierz poziom trudności i wypełnij tabelę Ruffiniego.",
+    sb_diff:"Trudność", sb_generate:"Generuj zadanie", sb_coef:"Współczynniki", sb_r:"Dzielnik $r$",
+    sb_chips:"Szybkie dzielniki", sb_build:"Zbuduj tabelę", sb_scoreT:"Twój wynik", sb_score_hint:"Poprawne odpowiedzi budują serię.",
+    sb_score:"Punkty", sb_streak:"Seria", sb_best:"Najlepsza", sb_target:"Wypełnij tabelę i sprawdź.",
+    sb_table:"Tabela Ruffiniego", sb_table_hint:"Przepisz, pomnóż przez $r$, dodaj.",
+    sb_verify:"Sprawdź", sb_hint2:"Podpowiedź", sb_reveal:"Pokaż odpowiedź",
+    ln_title:"Podręcznik: Schemat Hornera-Ruffiniego i Twierdzenia", hist_title:"Historia", hist_json:"Eksportuj JSON", hist_csv:"Eksportuj CSV",
+    hist_import:"Importuj", hist_clear:"Wyczyszczenie", footer:"RUFFINI://LAB v3 — offline, prywatne.",
+    m_bad_input:"Wprowadź co najmniej dwa współczynniki.", m_leadzero:"Współczynnik wiodący to $0$ — usunięto.",
+    m_nonint:"Wykryto współczynniki niecałkowite.", m_copied:"Skopiowano.", m_sharecopied:"Link skopiowany.",
+    m_cleared:"Historia wyczyszczona.", m_imported:"Historia zaimportowana.",
+    r_rational:"Pierwiastki wymierne", r_irrational:"Pierwiastki niewymierne", r_complex:"Pierwiastki zespolone",
+    r_none:"brak", r_factor:"Faktoryzacja", r_remainder:"Reszta", r_nofactor:"Brak wymiernych pierwiastków.",
+    st_bringdown:"Przepisz pierwszy współczynnik: ${v}$.", st_mul:"Pomnóż ${a}$ przez $r={r} \\to {p}$. Dodaj do ${c} \\to {s}$.",
+    st_mul_detail:"Pomnóż pierwiastek $r={r}$ przez ostatnią sumę ${sum} \\to$ iloczyn ${p}$",
+    st_sum_detail:"Dodaj współczynnik ${c} +$ iloczyn ${p} \\to$ suma ${s}$",
+    st_rem:"Ostatnia wartość ${v}$ to reszta. Zero oznacza $r={r}$ jako pierwiastek.", st_divby:"Dzielenie przez $(x - {r})$:",
+    fb_correct:"Dobrze! $r$ to pierwiastek, reszta $0$. +{p} pkt.", fb_correct_r:"Dobrze! Reszta wynosi ${rem}$. +{p} pkt.",
+    fb_wrong_cell:"Komórka {i} wynosi ${got}$, a powinno być ${exp}$. {why}",
+    fb_why_prod:"To jest iloczyn: poprzednia suma $\\times r$.", fb_why_sum:"To jest suma: współczynnik $+$ iloczyn.",
+    fb_empty:"Wypełnij wszystkie komórki.", hint_first:"Zacznij od przepisania pierwszego współczynnika.",
+    hint_prod:"Iloczyn = suma (${s}) \\times r ({r}) = {p}.", hint_sum:"Suma = współczynnik (${c}) +$ iloczyn (${p}) = {s}.",
+    hint_done:"Gotowe — Sprawdź!", revealed:"Odpowiedź ujawniona. Seria zresetowana.",
+    learn:`<h3>1. Schemat Hornera</h3><p>Metoda dzielenia wielomianu $P(x)$ przez $(x - a)$.</p><div class="learn-box">$$P(x) = (x - a) \\cdot Q(x) + R$$</div>`
+  },
+  ca: {
+    _name:"Català", nav_history:"Historial",
+    tab_resolver:"Resoldre", tab_remainder:"Teorema del Residu", tab_factor:"Teorema del Factor", tab_rational:"Arrels Racionals (p/q)", tab_builder:"Constructor", tab_quiz:"Desafiament Quiz", tab_sandbox:"Pràctica", tab_learn:"Aprendre",
+    res_title:"Resoldre un polinomi", res_hint:"Introdueix els coeficients de major a menor grau, separats per espais o comes.",
+    res_coef:"Coeficients", res_example:"Exemple: 1 -6 11 -6 → $x^3 - 6x^2 + 11x - 6$",
+    res_solve:"Resoldre", res_share:"Copiar enllaç", res_print:"Imprimir / PDF",
+    res_polyprev:"Polinomi", res_results:"Resultats", res_results_hint:"Arrels racionals, irracionals i complexes + factorització.",
+    res_copyfact:"Copiar factorització", res_copyroots:"Copiar arrels",
+    res_steps:"Pas a pas", res_steps_hint:"Cada divisió sintètica, explicada.",
+    res_graph:"Gràfica", res_graph_hint:"Arrels reals marcades a l'eix x.",
+    res_resetview:"Restablir vista", res_zoomhint:"Fes lliscar o pinça per a zoom.",
+    r_mult:"multiplicitat", rem_title:"Teorema del Residu", rem_hint:"El residu de dividir $P(x)$ entre $(x - a)$ és idèntic a calcular $P(a)$.",
+    rem_aval:"Valor de 'a'", rem_calc:"Avaluar P(a) i Residu", rem_result_title:"Verificació del Residu",
+    rem_result_hint:"Substitució directa vs. Divisió sintètica (Ruffini).", rem_step_direct:"Substitució directa",
+    rem_step_ruffini:"Divisió Sintètica (Ruffini)", rem_match_yes:"Coincidència confirmada! $P({a}) = {rem}$ i el Residu $R = {rem}$.",
+    fac_title:"Comprovador del Teorema del Factor", fac_hint:"Un binomi $(x - a)$ és factor de $P(x)$ si i només si $P(a) = 0$.",
+    fac_aval:"Candidat a arrel 'a'", fac_check:"Comprovar Factor", fac_result_title:"Conclusió de Factorització",
+    fac_result_hint:"Determina si la divisió és exacta.", fac_is_factor:"$(x - {a})$ SÍ és un factor de $P(x)$ perquè $P({a}) = 0$.",
+    fac_not_factor:"$(x - {a})$ NO és un factor de $P(x)$ perquè $P({a}) = {rem} \\neq 0$.", fac_quotient:"Polinomi Quocient $Q(x)$:",
+    rat_title:"Calculadora Teorema Arrels Racionals (p/q)",
+    rat_hint:"Obtén tots els possibles divisors $p$ (terme independent) i $q$ (coeficient principal).",
+    rat_calc:"Calcular Candidats p/q",
+    rat_candidates_title:"Candidats i Verificació",
+    rat_candidates_hint:"Fes clic en qualsevol candidat $\\pm(p/q)$ per comprovar si $P(r) = 0$.",
+    rat_div_p:"Divisors de $p$ (terme const $= {a0}$):",
+    rat_div_q:"Divisors de $q$ (coef. principal $= {an}$):",
+    rat_cands_label:"Candidats $\\pm(p/q)$ (els ressaltats són arrels):",
+    rat_zero_const:"El terme independent és $0$. $x = 0$ és una arrel directa.",
+    rat_nonint_err:"El Teorema d'Arrels Racionals requereix coeficients enters.",
+    bld_title:"Constructor de Polinomis",
+    bld_hint:"Defineix les arrels desitjades i genera el polinomi expandit.",
+    bld_roots_label:"Arrels separades per espais (ex: -2 1 3)",
+    bld_lead_label:"Coeficient Principal ($a_n$)",
+    bld_build:"Construir Polinomi",
+    bld_result_title:"Polinomi Expandit",
+    bld_result_hint:"Resultat simplificat llest per enviar a resoldre o practicar.",
+    bld_send_solver:"Enviar a Solucionador",
+    bld_send_practice:"Enviar a Pràctica",
+    bld_err_input:"Introdueix arrels vàlides separades per espais.",
+    quiz_title:"Desafiament Quiz de Ruffini",
+    quiz_hint:"Resol exercicis amb límit de temps i avalua la teva precisió.",
+    quiz_time:"Temps", quiz_score:"Encerts", quiz_start:"Començar Desafiament",
+    quiz_current_title:"Pregunta Actual",
+    quiz_prompt_start:"Prem 'Començar Desafiament' per iniciar.",
+    quiz_time_up:"Temps esgotat! La teva puntuació final és de {score} encerts.",
+    quiz_question:"Quin és el residu $R$ de dividir $P(x) = {poly}$ entre $(x {r})$?",
+    sb_title:"Practica la taula", sb_hint:"Tria una dificultat o defineix el teu polinomi i completa la taula de Ruffini.",
+    sb_diff:"Dificultat", sb_generate:"Generar problema", sb_coef:"Coeficients", sb_r:"Divisor $r$",
+    sb_chips:"Divisors ràpids", sb_build:"Construir taula", sb_scoreT:"La teva puntuació", sb_score_hint:"Les verificacions correctes augmenten la teva ratxa.",
+    sb_score:"Punts", sb_streak:"Ratxa", sb_best:"Millor", sb_target:"Completa la taula i prem Verificar.",
+    sb_table:"Taula de Ruffini", sb_table_hint:"Baixa, multiplica per $r$, suma.",
+    sb_verify:"Verificar", sb_hint2:"Pista", sb_reveal:"Veure resposta",
+    ln_title:"Guia Completa: Regla de Ruffini i Teoremes", hist_title:"Historial", hist_json:"Exportar JSON", hist_csv:"Exportar CSV",
+    hist_import:"Importar", hist_clear:"Esborrar", footer:"RUFFINI://LAB v3 — sense connexió, privat.",
+    m_bad_input:"Introdueix almenys dos coeficients.", m_leadzero:"El coeficient principal és $0$ — s'ha eliminat.",
+    m_nonint:"S'han detectat coeficients no enters.", m_copied:"Copiat.", m_sharecopied:"Enllaç copiat.",
+    m_cleared:"Historial esborrat.", m_imported:"Historial importat.",
+    r_rational:"Arrels racionals", r_irrational:"Arrels irracionals", r_complex:"Arrels complexes",
+    r_none:"cap", r_factor:"Factorització", r_remainder:"Residu", r_nofactor:"No s'han trobat arrels racionals.",
+    st_bringdown:"Baixa el primer coeficient: ${v}$.", st_mul:"Multiplica ${a}$ per $r={r} \\to {p}$. Suma al següent coeficient ${c} \\to {s}$.",
+    st_mul_detail:"Multiplicar arrel $r={r}$ per la darrera suma ${sum} \\to$ producte ${p}$",
+    st_sum_detail:"Sumar coeficient ${c} +$ producte ${p} \\to$ suma ${s}$",
+    st_rem:"El valor final ${v}$ és el residu. Residu zero significa que $r={r}$ és arrel.", st_divby:"Dividint per $(x - {r})$:",
+    fb_correct:"Correcte! $r$ és arrel, residu $0$. +{p} punts.", fb_correct_r:"Correcte! El residu és ${rem}$. +{p} punts.",
+    fb_wrong_cell:"La cel·la {i} és ${got}$ però hauria de ser ${exp}$. {why}",
+    fb_why_prod:"Aquesta cel·la és un producte: suma anterior $\\times r$.", fb_why_sum:"Aquesta cel·la és una suma: coeficient $+$ producte.",
+    fb_empty:"Primer omple totes les cel·les.", hint_first:"Comença baixant el primer coeficient.",
+    hint_prod:"Producte = suma (${s}) \\times r ({r}) = {p}.", hint_sum:"Somme = coeficient (${c}) +$ producte (${p}) = {s}.",
+    hint_done:"Ja està completa — prem Verificar!", revealed:"Resposta revelada. Ratxa reiniciada.",
+    learn:`<h3>1. Regla de Ruffini</h3><p>Mètode per dividir $P(x)$ per $(x - a)$.</p><div class="learn-box">$$P(x) = (x - a) \\cdot Q(x) + R$$</div>`
+  },
+  va: {
+    _name:"Valencià", nav_history:"Historial",
+    tab_resolver:"Resoldre", tab_remainder:"Teorema del Residu", tab_factor:"Teorema del Factor", tab_rational:"Arrels Racionals (p/q)", tab_builder:"Constructor", tab_quiz:"Desafiament Quiz", tab_sandbox:"Pràctica", tab_learn:"Aprendre",
+    res_title:"Resoldre un polinomi", res_hint:"Introduïx els coeficients de major a menor grau, separats per espais o comes.",
+    res_coef:"Coeficients", res_example:"Exemple: 1 -6 11 -6 → $x^3 - 6x^2 + 11x - 6$",
+    res_solve:"Resoldre", res_share:"Copiar enllaç", res_print:"Imprimir / PDF",
+    res_polyprev:"Polinomi", res_results:"Resultats", res_results_hint:"Arrels racionals, irracionals i complexes + factorització.",
+    res_copyfact:"Copiar factorització", res_copyroots:"Copiar arrels",
+    res_steps:"Pas a pas", res_steps_hint:"Cada divisió sintètica, explicada.",
+    res_graph:"Gràfica", res_graph_hint:"Arrels reals marcades a l'eix x.",
+    res_resetview:"Restablir vista", res_zoomhint:"Fes lliscar o pinça per a zoom.",
+    r_mult:"multiplicitat", rem_title:"Teorema del Residu", rem_hint:"El residu de dividir $P(x)$ entre $(x - a)$ és idèntic a calcular $P(a)$.",
+    rem_aval:"Valor de 'a'", rem_calc:"Avaluar P(a) i Residu", rem_result_title:"Verificació del Residu",
+    rem_result_hint:"Substitució directa vs. Divisió sintètica (Ruffini).", rem_step_direct:"Substitució directa",
+    rem_step_ruffini:"Divisió Sintètica (Ruffini)", rem_match_yes:"Coincidència confirmada! $P({a}) = {rem}$ i el Residu $R = {rem}$.",
+    fac_title:"Comprovador del Teorema del Factor", fac_hint:"Un binomi $(x - a)$ és factor de $P(x)$ si i només si $P(a) = 0$.",
+    fac_aval:"Candidat a arrel 'a'", fac_check:"Comprovar Factor", fac_result_title:"Conclusió de Factorització",
+    fac_result_hint:"Determina si la divisió és exacta.", fac_is_factor:"$(x - {a})$ SÍ és un factor de $P(x)$ perquè $P({a}) = 0$.",
+    fac_not_factor:"$(x - {a})$ NO és un factor de $P(x)$ perquè $P({a}) = {rem} \\neq 0$.", fac_quotient:"Polinomi Quocient $Q(x)$:",
+    rat_title:"Calculadora Teorema Arrels Racionals (p/q)",
+    rat_hint:"Obtén tots els possibles divisors $p$ (terme independent) i $q$ (coeficient principal).",
+    rat_calc:"Calcular Candidats p/q",
+    rat_candidates_title:"Candidats i Verificació",
+    rat_candidates_hint:"Fes clic en qualsevol candidat $\\pm(p/q)$ per comprovar si $P(r) = 0$.",
+    rat_div_p:"Divisors de $p$ (terme const $= {a0}$):",
+    rat_div_q:"Divisors de $q$ (coef. principal $= {an}$):",
+    rat_cands_label:"Candidats $\\pm(p/q)$ (els ressaltats són arrels):",
+    rat_zero_const:"El terme independent és $0$. $x = 0$ és una arrel directa.",
+    rat_nonint_err:"El Teorema d'Arrels Racionals requereix coeficients enters.",
+    bld_title:"Constructor de Polinomis",
+    bld_hint:"Definix les arrels desitjades i genera el polinomi expandit.",
+    bld_roots_label:"Arrels separades per espais (ex: -2 1 3)",
+    bld_lead_label:"Coeficient Principal ($a_n$)",
+    bld_build:"Construir Polinomi",
+    bld_result_title:"Polinomio Expandit",
+    bld_result_hint:"Resultat simplificat llest per enviar a resoldre o practicar.",
+    bld_send_solver:"Enviar a Solucionador",
+    bld_send_practice:"Enviar a Pràctica",
+    bld_err_input:"Introduïx arrels vàlides separades per espais.",
+    quiz_title:"Desafiament Quiz de Ruffini",
+    quiz_hint:"Resol exercicis amb límit de temps i avalua la teua precisió.",
+    quiz_time:"Temps", quiz_score:"Encerts", quiz_start:"Començar Desafiament",
+    quiz_current_title:"Pregunta Actual",
+    quiz_prompt_start:"Prem 'Començar Desafiament' per iniciar.",
+    quiz_time_up:"Temps esgotat! La teua puntuació final és de {score} encerts.",
+    quiz_question:"Quin és el residu $R$ de dividir $P(x) = {poly}$ entre $(x {r})$?",
+    sb_title:"Practica la taula", sb_hint:"Tria una dificultat o definix el teu polinomi i completa la taula de Ruffini.",
+    sb_diff:"Dificultad", sb_generate:"Generar problema", sb_coef:"Coeficients", sb_r:"Divisor $r$",
+    sb_chips:"Divisors ràpids", sb_build:"Construir taula", sb_scoreT:"La teua puntuació", sb_score_hint:"Les verificacions correctes augmenten la teua ratxa.",
+    sb_score:"Punts", sb_streak:"Ratxa", sb_best:"Millor", sb_target:"Completa la taula i prem Verificar.",
+    sb_table:"Taula de Ruffini", sb_table_hint:"Baixa, multiplica per $r$, suma.",
+    sb_verify:"Verificar", sb_hint2:"Pista", sb_reveal:"Veure resposta",
+    ln_title:"Guia Completa: Regla de Ruffini i Teoremes", hist_title:"Historial", hist_json:"Exportar JSON", hist_csv:"Exportar CSV",
+    hist_import:"Importar", hist_clear:"Esborrar", footer:"RUFFINI://LAB v3 — sense connexió, privat.",
+    m_bad_input:"Introduïx almenys dos coeficients.", m_leadzero:"El coeficient principal és $0$ — s'ha eliminat.",
+    m_nonint:"S'han detectat coeficients no enters.", m_copied:"Copiat.", m_sharecopied:"Enllaç copiat.",
+    m_cleared:"Historial esborrat.", m_imported:"Historial importat.",
+    r_rational:"Arrels racionals", r_irrational:"Arrels irracionals", r_complex:"Arrels complexes",
+    r_none:"cap", r_factor:"Factorització", r_remainder:"Residu", r_nofactor:"No s'han trobat arrels racionals.",
+    st_bringdown:"Baixa el primer coeficient: ${v}$.", st_mul:"Multiplica ${a}$ per $r={r} \\to {p}$. Suma al següent coeficient ${c} \\to {s}$.",
+    st_mul_detail:"Multiplicar arrel $r={r}$ per l'última suma ${sum} \\to$ producte ${p}$",
+    st_sum_detail:"Sumar coeficient ${c} +$ producte ${p} \\to$ suma ${s}$",
+    st_rem:"El valor final ${v}$ és el residu. Residu zero significa que $r={r}$ és arrel.", st_divby:"Dividint per $(x - {r})$:",
+    fb_correct:"Correcte! $r$ és arrel, residu $0$. +{p} punts.", fb_correct_r:"Correcte! El residu és ${rem}$. +{p} punts.",
+    fb_wrong_cell:"La cel·la {i} és ${got}$ però hauria de ser ${exp}$. {why}",
+    fb_why_prod:"Esta cel·la és un producte: suma anterior $\\times r$.", fb_why_sum:"Esta cel·la és una suma: coeficient $+$ producte.",
+    fb_empty:"Primer ompli totes les cel·les.", hint_first:"Comença baixant el primer coeficient.",
+    hint_prod:"Producte = suma (${s}) \\times r ({r}) = {p}.", hint_sum:"Suma = coeficient (${c}) +$ producte (${p}) = {s}.",
+    hint_done:"Ya està completa — prem Verificar!", revealed:"Resposta revelada. Ratxa reiniciada.",
+    learn:`<h3>1. Regla de Ruffini</h3><p>Mètode per a dividir $P(x)$ per $(x - a)$.</p><div class="learn-box">$$P(x) = (x - a) \\cdot Q(x) + R$$</div>`
+  },
+  ast: {
+    _name:"Asturianu", nav_history:"Historial",
+    tab_resolver:"Resolver", tab_remainder:"Teorema'l Restu", tab_factor:"Teorema'l Factor", tab_rational:"Raigaños Racionales (p/q)", tab_builder:"Constructor", tab_quiz:"Desafíu Quiz", tab_sandbox:"Páutica", tab_learn:"Deprender",
+    res_title:"Resolver un polinomiu", res_hint:"Introduz los coeficientes de mayor a menor grau, separtaos per espacios o comes.",
+    res_coef:"Coeficientes", res_example:"Exemplu: 1 -6 11 -6 → $x^3 - 6x^2 + 11x - 6$",
+    res_solve:"Resolver", res_share:"Copiar enllaz", res_print:"Imprentar / PDF",
+    res_polyprev:"Polinomiu", res_results:"Resultaos", res_results_hint:"Raigaños racionales, irracionales y complexos + factorización.",
+    res_copyfact:"Copiar factorización", res_copyroots:"Copiar raigaños",
+    res_steps:"Pesu a pasu", res_steps_hint:"Cada dixebra sintética esplicada.",
+    res_graph:"Gráfica", res_graph_hint:"Raigaños reales marcaos nel exe x.",
+    res_resetview:"Reafitar vista", res_zoomhint:"Esliza p'ampliar.",
+    r_mult:"multiplicidá", rem_title:"Teorema'l Restu", rem_hint:"El restu de xebrar $P(x)$ ente $(x - a)$ ye lo mesmo que calcular $P(a)$.",
+    rem_aval:"Valor de 'a'", rem_calc:"Evaluar P(a) y Restu", rem_result_title:"Comprobación",
+    rem_result_hint:"Sustitución vs Ruffini.", rem_step_direct:"Sustitución direuta",
+    rem_step_ruffini:"Ruffini", rem_match_yes:"¡Adicóse! $P({a}) = {rem}$ y Restu $R = {rem}$.",
+    fac_title:"Teorema'l Factor", fac_hint:"$(x - a)$ ye factor de $P(x)$ namás si $P(a) = 0$.",
+    fac_aval:"Posible raigañu 'a'", fac_check:"Comprobar Factor", fac_result_title:"Conclusión",
+    fac_result_hint:"¿Ye esauta la dixebra?", fac_is_factor:"$(x - {a})$ SÍ ye factor de $P(x)$ porque $P({a}) = 0$.",
+    fac_not_factor:"$(x - {a})$ NON ye factor de $P(x)$ porque $P({a}) = {rem} \\neq 0$.", fac_quotient:"Polinomio Cociente $Q(x)$:",
+    rat_title:"Calculadora Raigaños Racionales (p/q)",
+    rat_hint:"Consigue tolos posibles divisores $p$ (términu independiente) y $q$ (coeficiente principal).",
+    rat_calc:"Calcular Candidatos p/q",
+    rat_candidates_title:"Candidatos y Comprobación",
+    rat_candidates_hint:"Glicia en cualesquier candidato $\\pm(p/q)$ pa comprobar si $P(r) = 0$.",
+    rat_div_p:"Divisores de $p$ (términu const $= {a0}$):",
+    rat_div_q:"Divisores de $q$ (coef. principal $= {an}$):",
+    rat_cands_label:"Candidatos $\\pm(p/q)$ (los resaltaos son raigaños):",
+    rat_zero_const:"El términu independiente ye $0$. $x = 0$ ye raigañu direutu.",
+    rat_nonint_err:"El Teorema de Raigaños Racionales necesita coeficientes enteros.",
+    bld_title:"Constructor de Polinomios",
+    bld_hint:"Define los raigaños que quies y xenera el polinomiu espandíu.",
+    bld_roots_label:"Raigaños separtaos per espacios (ex: -2 1 3)",
+    bld_lead_label:"Coeficiente Principal ($a_n$)",
+    bld_build:"Construyir Polinomiu",
+    bld_result_title:"Polinomiu Espandíu",
+    bld_result_hint:"Resultáu simplificáu pa unviar a resolver o prauticar.",
+    bld_send_solver:"Unviar a Solver",
+    bld_send_practice:"Unviar a Páutica",
+    bld_err_input:"Introduz raigaños válidos separtaos per espacios.",
+    quiz_title:"Desafíu Quiz de Ruffini",
+    quiz_hint:"Resuelve exercicios con llímite de tiempu y mide la to precisión.",
+    quiz_time:"Tiempu", quiz_score:"Aciertos", quiz_start:"Entamar Desafíu",
+    quiz_current_title:"Pregunta Actual",
+    quiz_prompt_start:"Calca 'Entamar Desafíu' p'entamar.",
+    quiz_time_up:"¡Tiempu fináu! La to puntuación final ye de {score} aciertos.",
+    quiz_question:"¿Cuál ye'l restu $R$ de xebrar $P(x) = {poly}$ ente $(x {r})$?",
+    sb_title:"Prautica la tabla", sb_hint:"Escueye xera y enllena la tabla.",
+    sb_diff:"Dificultá", sb_generate:"Xenerar problema", sb_coef:"Coeficientes", sb_r:"Divisor $r$",
+    sb_chips:"Divisores rabiones", sb_build:"Facer tabla", sb_scoreT:"La to puntuación", sb_score_hint:"Les bones raches dan más puntos.",
+    sb_score:"Puntos", sb_streak:"Racha", sb_best:"Meyor", sb_target:"Enllena y comprueba.",
+    sb_table:"Tabla de Ruffini", sb_table_hint:"Baxa, multiplica por $r$, suma.",
+    sb_verify:"Comprobar", sb_hint2:"Pista", sb_reveal:"Ver rempuesta",
+    ln_title:"Guía de la Regla de Ruffini y Teoremes", hist_title:"Historial", hist_json:"Esportar JSON", hist_csv:"Esportar CSV",
+    hist_import:"Importar", hist_clear:"Llimpiar", footer:"RUFFINI://LAB v3 — ensin conexón, priváu.",
+    m_bad_input:"Introduz cuando menos dos coeficientes.", m_leadzero:"Coeficiente mayor ye $0$ — desaniciáu.",
+    m_nonint:"Coeficientes non enteros afayaos.", m_copied:"Copiáu.", m_sharecopied:"Enllaz copiáu.",
+    m_cleared:"Historial llimpiu.", m_imported:"Historial importáu.",
+    r_rational:"Raigaños racionales", r_irrational:"Raigaños irracionales", r_complex:"Raigaños complexos",
+    r_none:"dengún", r_factor:"Factorización", r_remainder:"Restu", r_nofactor:"Ensin raigaños racionales.",
+    st_bringdown:"Baxa'l primer coeficiente: ${v}$.", st_mul:"Multiplica ${a}$ por $r={r} \\to {p}$. Suma a ${c} \\to {s}$.",
+    st_mul_detail:"Multiplicar raigañu $r={r}$ pola cabera suma ${sum} \\to$ productu ${p}$",
+    st_sum_detail:"Sumar coeficiente ${c} +$ productu ${p} \\to$ suma ${s}$",
+    st_rem:"El valor caberu ${v}$ ye'l restu. Restu cero significa $r={r}$ como raigañu.", st_divby:"Xibrando per $(x - {r})$:",
+    fb_correct:"¡Xusto! $r$ ye raigañu, restu $0$. +{p} pts.", fb_correct_r:"¡Xusto! Restu ye ${rem}$. +{p} pts.",
+    fb_wrong_cell:"La caxella {i} ye ${got}$ pero tendría de ser ${exp}$. {why}",
+    fb_why_prod:"Ye un productu: suma anterior $\\times r$.", fb_why_sum:"Ye una suma: coeficiente $+$ productu.",
+    fb_empty:"Enllena too primeiro.", hint_first:"Acomienza baxando'l primer coeficiente.",
+    hint_prod:"Productu = suma (${s}) \\times r ({r}) = {p}.", hint_sum:"Suma = coeficiente (${c}) +$ productu (${p}) = {s}.",
+    hint_done:"Toa fecha — ¡Comprueba!", revealed:"Rempuesta visible. Racha a cero.",
+    learn:`<h3>1. Regla de Ruffini</h3><p>Métodu pa xebrar $P(x)$ ente $(x - a)$.</p><div class="learn-box">$$P(x) = (x - a) \\cdot Q(x) + R$$</div>`
+  }
+};
+
+/* ============================ state ============================ */
+const LS = {
+  lang:"ruffini.lang", theme:"ruffini.theme", motion:"ruffini.motion",
+  hist:"ruffini.hist", score:"ruffini.score", streak:"ruffini.streak", best:"ruffini.best"
+};
+let lang = localStorage.getItem(LS.lang) || "en";
+if(!I18N[lang]) lang="en";
+const $ = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
+function t(key,vars){ let s=(I18N[lang]&&I18N[lang][key])||I18N.en[key]||key;
+  if(vars) for(const k in vars) s=s.replaceAll("{"+k+"}",vars[k]); return s; }
+
+/* ============================ math ============================ */
+const R6 = n => Math.round(n*1e6)/1e6;
+function fmtNum(n){
+  if(!isFinite(n)) return "∞";
+  n = R6(n);
+  if(Object.is(n,-0)) n=0;
+  if(Number.isInteger(n)) return String(n);
+  return (Math.round(n*1000)/1000).toString();
+}
+function parseCoefs(str){
+  return str.trim().split(/[\s,]+/).filter(x=>x!=="").map(Number);
+}
+function polyToStr(c){
+  const d=c.length-1; let out=[];
+  c.forEach((co,i)=>{
+    if(co===0) return;
+    const p=d-i; const a=Math.abs(co);
+    let term = (a===1 && p!==0) ? "" : fmtNum(a);
+    if(p>1) term+= "x^{" + p + "}";
+    else if(p===1) term+="x";
+    const sign = co<0 ? " - " : (out.length? " + " : "");
+    if(out.length===0 && co<0) out.push("-"+term.trim());
+    else out.push(sign+term);
+  });
+  return out.length? out.join("").replace(/^\s+/,"") : "0";
+}
+
+function polyToLatex(c){
+  return "$" + polyToStr(c) + "$";
+}
+
+function formatFactorLatex(fStr){
+  if(!fStr) return "";
+  return "$" + fStr.replace(/−/g, "-").replace(/·/g, "\\cdot ").replace(/²/g, "^2").replace(/³/g, "^3") + "$";
+}
+function sup(n){const m={0:"⁰",1:"¹",2:"²",3:"³",4:"⁴",5:"⁵",6:"⁶",7:"⁷",8:"⁸",9:"⁹"};
+  return String(n).split("").map(d=>m[d]||d).join("");}
+
+function ruffini(coefs, r){
+  const sums=[coefs[0]]; const products=[null];
+  for(let i=1;i<coefs.length;i++){
+    const p=sums[i-1]*r; products.push(p); sums.push(coefs[i]+p);
+  }
+  return { quotient: sums.slice(0,-1).map(R6), remainder:R6(sums[sums.length-1]), products, sums };
+}
+function evalPoly(c,x){ let y=0; for(const co of c) y=y*x+co; return y; }
+function derivative(c){ const d=c.length-1; return c.slice(0,-1).map((co,i)=>co*(d-i)); }
+
+function divisors(n){ n=Math.abs(Math.round(n)); const out=[]; if(n===0) return [1];
+  for(let i=1;i<=n;i++) if(n%i===0) out.push(i); return out; }
+
+function analyze(coefsIn){
+  let coefs = coefsIn.slice();
+  const steps=[]; const rational=[]; const factors=[];
+  const allInt = coefs.every(Number.isInteger);
+  let work = coefs.slice();
+
+  let guard=0;
+  while(work.length>1 && guard++<50){
+    const a0=work[work.length-1], an=work[0];
+    if(a0===0){
+      rational.push(0); factors.push("x");
+      const rf=ruffini(work,0); logStep(steps,work,0,rf); work=rf.quotient; continue;
+    }
+    let found=null;
+    if(allInt){
+      const ps=divisors(a0), qs=divisors(an), cands=new Set();
+      for(const p of ps) for(const q of qs){ cands.add(p/q); cands.add(-p/q); }
+      for(const c of cands){ if(Math.abs(evalPoly(work,c))<1e-9){ found=c; break; } }
+    }
+    if(found===null){
+      for(let c=-20;c<=20 && found===null;c++){ if(Math.abs(evalPoly(work,c))<1e-9) found=c; }
+    }
+    if(found===null) break;
+    found=R6(found);
+    rational.push(found);
+    factors.push(found===0?"x":("(x "+(found>0?"− ":"+ ")+fmtNum(Math.abs(found))+")"));
+    const rf=ruffini(work,found); logStep(steps,work,found,rf); work=rf.quotient;
+  }
+
+  const irrational=[]; const complex=[];
+  let leftover = work.slice();
+  if(leftover.length===3){
+    quadRoots(leftover, irrational, complex, factors);
+    leftover=[leftover[0]];
+  } else if(leftover.length>3){
+    let poly=leftover.slice();
+    let g2=0;
+    while(poly.length>3 && g2++<40){
+      const root=findRealRoot(poly);
+      if(root===null) break;
+      irrational.push(R6(root));
+      factors.push("(x "+(root>0?"− ":"+ ")+fmtNum(Math.abs(R6(root)))+")");
+      poly=ruffini(poly,root).quotient;
+    }
+    if(poly.length===3){ quadRoots(poly, irrational, complex, factors); poly=[poly[0]]; }
+    else if(poly.length===2){ const rr=R6(-poly[1]/poly[0]); irrational.push(rr);
+      factors.push("(x "+(rr>0?"− ":"+ ")+fmtNum(Math.abs(rr))+")"); poly=[poly[0]]; }
+    leftover=poly;
+  } else if(leftover.length===2){
+    const rr=R6(-leftover[1]/leftover[0]);
+    if(Number.isInteger(rr)&&allInt) rational.push(rr); else irrational.push(rr);
+    factors.push("(x "+(rr>0?"− ":"+ ")+fmtNum(Math.abs(rr))+")");
+    leftover=[leftover[0]];
+  }
+
+  const lead = leftover[0];
+  let factStr = (lead!==1 ? fmtNum(lead)+" " : "") + factors.join("");
+  if(!factors.length) factStr = polyToStr(coefs);
+
+  return { coefs, steps, rational, irrational, complex,
+    factorization: factStr.trim(), remainderPoly: leftover, degree:coefs.length-1 };
+}
+function logStep(steps,coefs,r,rf){
+  steps.push({r, coefs:coefs.slice(), products:rf.products, sums:rf.sums, remainder:rf.remainder});
+}
+function quadRoots(q, irrational, complex, factors){
+  const [a,b,c]=q; const disc=b*b-4*a*c;
+  if(disc>=0){
+    const s=Math.sqrt(disc);
+    const r1=R6((-b+s)/(2*a)), r2=R6((-b-s)/(2*a));
+    [r1,r2].forEach(r=>{ irrational.push(r);
+      factors.push("(x "+(r>0?"− ":"+ ")+fmtNum(Math.abs(r))+")"); });
+  } else {
+    const re=R6(-b/(2*a)), im=R6(Math.sqrt(-disc)/(2*a));
+    complex.push({re, im:Math.abs(im)}); complex.push({re, im:-Math.abs(im)});
+    const bb=R6(b/a), cc=R6(c/a); let f="(x²";
+    if(bb!==0) f+= (bb>0?" + ":" − ")+(Math.abs(bb)===1?"":fmtNum(Math.abs(bb)))+"x";
+    if(cc!==0) f+= (cc>0?" + ":" − ")+fmtNum(Math.abs(cc));
+    f+=")"; factors.push(f);
+  }
+}
+function findRealRoot(c){
+  const d=derivative(c);
+  for(let x=-50;x<=50;x+=0.25){
+    const y1=evalPoly(c,x), y2=evalPoly(c,x+0.25);
+    if(y1===0) return x;
+    if(y1*y2<0){
+      let lo=x, hi=x+0.25;
+      for(let i=0;i<80;i++){ const mid=(lo+hi)/2, ym=evalPoly(c,mid);
+        if(evalPoly(c,lo)*ym<=0) hi=mid; else lo=mid; }
+      let root=(lo+hi)/2;
+      for(let i=0;i<20;i++){ const dv=evalPoly(d,root); if(Math.abs(dv)<1e-10) break;
+        const nx=root-evalPoly(c,root)/dv; if(Math.abs(nx-root)<1e-12){root=nx;break;} root=nx; }
+      return root;
+    }
+  }
+  return null;
+}
+
+/* ============================ UI: apply lang/theme ============================ */
+function applyI18n(){
+  document.documentElement.lang = lang;
+  $$("[data-i18n]").forEach(el=>{ el.textContent = t(el.dataset.i18n); });
+  $("#learnBody").innerHTML = t("learn");
+  renderKaTeX();
+  if($("#pdfLangSel")) $("#pdfLangSel").value = lang;
+  buildRChips();
+}
+function buildLangSel(){
+  const sel=$("#langSel"); sel.innerHTML="";
+  Object.keys(I18N).forEach(k=>{ const o=document.createElement("option");
+    o.value=k; o.textContent=I18N[k]._name; if(k===lang)o.selected=true; sel.appendChild(o); });
+}
+function setTheme(th){ 
+  document.body.dataset.theme=th; 
+  localStorage.setItem(LS.theme,th);
+  drawGraph(); 
+}
+function toast(msg){
+  let el=$("#toast");
+  if(!el){ el=document.createElement("div"); el.id="toast";
+    el.style.cssText="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--accent);color:var(--txt);padding:12px 20px;border-radius:999px;z-index:100;font-size:14px;box-shadow:var(--glow)";
+    document.body.appendChild(el); }
+  el.textContent=msg; el.style.opacity="1";
+  clearTimeout(el._t); el._t=setTimeout(()=>el.style.opacity="0",2200);
+}
+async function copy(text){ try{ await navigator.clipboard.writeText(text); toast(t("m_copied")); }
+  catch(e){ const ta=document.createElement("textarea"); ta.value=text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); toast(t("m_copied")); } }
+
+/* ============================ tabs ============================ */
+function switchTab(name){
+  ["resolver","remainder","factor","rational","builder","quiz","sandbox","learn"].forEach(n=>{
+    const btn = $("#tab-"+n);
+    if(btn) btn.setAttribute("aria-selected", n===name?"true":"false");
+    const p=$("#panel-"+n);
+    if(p){ p.hidden = n!==name; if(n===name) p.classList.add("fade"); }
+  });
+  if(name==="resolver") drawGraph();
+  if(name==="remainder") doRemainderCalc();
+  if(name==="factor") doFactorCheck();
+  if(name==="rational") doRationalCalc();
+  if(name==="builder") doPolyBuild();
+  renderKaTeX();
+}
+
+/* ============================ RESOLVER ============================ */
+let lastAnalysis=null;
+function doSolve(save=true){
+  const raw=$("#coefIn").value;
+  let coefs=parseCoefs(raw);
+  const notes=$("#resNotes"); notes.innerHTML="";
+  if(coefs.length<2 || coefs.some(isNaN)){
+    notes.innerHTML=`<div class="note warn">${t("m_bad_input")}</div>`;
+    $("#polyPrev").textContent="—"; $("#resultsBox").textContent="—"; $("#stepsBox").innerHTML=""; $("#naturalExplanation").style.display="none"; return;
+  }
+  if(coefs[0]===0){ while(coefs.length>2 && coefs[0]===0) coefs.shift();
+    notes.innerHTML+=`<div class="note warn">${t("m_leadzero")}</div>`; }
+  if(!coefs.every(Number.isInteger))
+    notes.innerHTML+=`<div class="note info">${t("m_nonint")}</div>`;
+
+  $("#polyPrev").innerHTML = polyToLatex(coefs);
+  const A=analyze(coefs); lastAnalysis=A;
+  graphView=null;
+  renderResults(A); renderSteps(A); drawGraph(); renderExplanation(A);
+  if(save){ addHistory({type:"solve", coefs, poly:polyToStr(coefs),
+    factor:A.factorization, ts:Date.now()}); }
+  location.hash = "p=" + encodeURIComponent(coefs.join(","));
+  renderKaTeX();
+}
+
+function renderExplanation(A){
+  const box = $("#naturalExplanation");
+  if(!A || !A.rational.length){
+    box.style.display = "none";
+    return;
+  }
+  let exp = `💡 <b>Explicación pedagógica:</b> El polinomio es de grado <b>${A.degree}</b>. `;
+  if(A.rational.length){
+    exp += `Tiene <b>${A.rational.length}</b> raíz(ces) racional(es): <code>${A.rational.join(", ")}</code>. `;
+  }
+  if(A.irrational.length){
+    exp += `Presenta raíces irracionales aproximadas. `;
+  }
+  if(A.complex.length){
+    exp += `Incluye raíces complejas conjugadas. `;
+  }
+  exp += `Dado que el resto final en la división sintética es $0$, el polinomio es exactamente divisible por sus factores binomios.`;
+  box.innerHTML = exp;
+  box.style.display = "block";
+  renderKaTeX();
+}
+
+function speakResults(){
+  if(!lastAnalysis) return;
+  if('speechSynthesis' in window){
+    const text = `El polinomio es ${polyToStr(lastAnalysis.coefs)}. Su factorización es ${lastAnalysis.factorization}.`;
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = lang === 'es' ? 'es-ES' : 'en-US';
+    window.speechSynthesis.speak(utterance);
+  } else {
+    toast("Speech synthesis not supported in this browser.");
+  }
+}
+
+function groupReal(arr){
+  const out=[];
+  arr.forEach(v=>{ const g=out.find(o=>Math.abs(o.v-v)<1e-4); if(g)g.m++; else out.push({v,m:1}); });
+  return out;
+}
+function groupComplex(arr){
+  const out=[];
+  arr.forEach(c=>{ const g=out.find(o=>Math.abs(o.re-c.re)<1e-4&&Math.abs(o.im-c.im)<1e-4); if(g)g.m++; else out.push({re:c.re,im:c.im,m:1}); });
+  return out;
+}
+function multTag(m){ return m>1?`<span class="mult" title="${t("r_mult")} ${m}">×${m}</span>`:""; }
+function renderResults(A){
+  const box=$("#resultsBox");
+  const rg=groupReal(A.rational), ig=groupReal(A.irrational), cg=groupComplex(A.complex);
+  const rat = rg.length? rg.map(g=>`<span class="tag acc">$${fmtNum(g.v)}$${multTag(g.m)}</span>`).join("") : `<span class="muted">${t("r_none")}</span>`;
+  const irr = ig.length? ig.map(g=>`<span class="tag ir">$${fmtNum(g.v)}$${multTag(g.m)}</span>`).join("") : `<span class="muted">${t("r_none")}</span>`;
+  const cx = cg.length? cg.map(g=>`<span class="tag cx">$${fmtNum(g.re)} ${g.im>=0?"+":"-"}${fmtNum(Math.abs(g.im))}i$${multTag(g.m)}</span>`).join("") : `<span class="muted">${t("r_none")}</span>`;
+  box.innerHTML=`
+    <div><b>${t("r_rational")}:</b> ${rat}</div>
+    <div style="margin-top:8px"><b>${t("r_irrational")}:</b> ${irr}</div>
+    <div style="margin-top:8px"><b>${t("r_complex")}:</b> ${cx}</div>
+    <div style="margin-top:14px"><b>${t("r_factor")}:</b><div class="poly" style="margin-top:6px">${formatFactorLatex(A.factorization)||"—"}</div></div>`;
+  renderKaTeX();
+}
+
+/* Detailed step-by-step state */
+let animPassIndex = 0;
+let animStepIndex = 0;
+
+function getTotalSubSteps(pass){
+  if(!pass) return 0;
+  return 1 + (pass.coefs.length - 1) * 2;
+}
+
+function renderSteps(A){
+  const box=$("#stepsBox");
+  if(!A.steps.length){ box.innerHTML=`<div class="muted">${t("r_nofactor")}</div>`; return; }
+  
+  if(animPassIndex >= A.steps.length) animPassIndex = 0;
+  const currentPass = A.steps[animPassIndex];
+  const maxSubSteps = getTotalSubSteps(currentPass);
+  if(animStepIndex >= maxSubSteps) animStepIndex = 0;
+
+  let html = `<div class="row" style="justify-content:space-between;margin-bottom:10px;font-size:13px;color:var(--muted)">
+    <span>Pasada <b>${animPassIndex + 1} / ${A.steps.length}</b></span>
+    <span>Operación <b>${animStepIndex + 1} / ${maxSubSteps}</b></span>
+  </div>`;
+
+  A.steps.forEach((s, stepIdx)=>{
+    const isCurrentPass = stepIdx === animPassIndex;
+    const activeStyle = isCurrentPass ? "border-color:var(--accent);background:rgba(57,255,176,.03)" : "opacity:0.65";
+    
+    html+=`<div class="card" style="margin-bottom:14px;padding:14px;transition:all .2s ease;${activeStyle}">`;
+    html+=`<div style="margin-bottom:8px;font-weight:600;color:var(--accent-2)">${t("st_divby",{r:fmtNum(s.r)})}</div>`;
+    
+    html+=renderRuffiniInteractiveTable(s, isCurrentPass ? animStepIndex : -1);
+    
+    const li=[];
+    li.push({ text: t("st_bringdown",{v:fmtNum(s.sums[0])}), active: isCurrentPass && animStepIndex === 0 });
+    
+    let curStep = 1;
+    for(let i=1;i<s.coefs.length;i++){
+      const isProdActive = isCurrentPass && animStepIndex === curStep;
+      const isSumActive = isCurrentPass && animStepIndex === (curStep + 1);
+      
+      li.push({ 
+        text: t("st_mul_detail", { r: fmtNum(s.r), sum: fmtNum(s.sums[i-1]), p: fmtNum(s.products[i]) }), 
+        active: isProdActive 
+      });
+      
+      const isRemCol = i === s.coefs.length - 1;
+      const sumText = isRemCol 
+        ? t("st_rem",{v:fmtNum(s.remainder),r:fmtNum(s.r)}) 
+        : t("st_sum_detail", { c: fmtNum(s.coefs[i]), p: fmtNum(s.products[i]), s: fmtNum(s.sums[i]) });
+      
+      li.push({ text: sumText, active: isSumActive });
+      curStep += 2;
+    }
+    
+    html+=`<ol class="steps">`+li.map(x=>`<li class="${x.active?'hl-step':''}">${x.text}</li>`).join("")+`</ol>`;
+    html+=`</div>`;
+  });
+  
+  box.innerHTML=html;
+  renderKaTeX();
+}
+
+function renderRuffiniInteractiveTable(s, subStep){
+  const N = s.coefs.length;
+  let hlR = false;
+  let activeCell = null;
+  let operandCells = [];
+
+  if(subStep === 0){
+    operandCells.push({ row:'top', col: 0 });
+    activeCell = { row:'bot', col: 0 };
+  } else if(subStep > 0){
+    const pairIdx = Math.floor((subStep - 1) / 2) + 1;
+    const isProdStep = (subStep - 1) % 2 === 0;
+
+    if(isProdStep){
+      hlR = true;
+      operandCells.push({ row:'bot', col: pairIdx - 1 });
+      activeCell = { row:'mid', col: pairIdx };
+    } else {
+      operandCells.push({ row:'top', col: pairIdx });
+      operandCells.push({ row:'mid', col: pairIdx });
+      activeCell = { row:'bot', col: pairIdx };
+    }
+  }
+
+  const isHl = (r, c) => {
+    if(activeCell && activeCell.row === r && activeCell.col === c) return "hl-active";
+    if(operandCells.some(cell => cell.row === r && cell.col === c)) return "hl-operand";
+    return "";
+  };
+
+  let top = `<td class="rlabel ${hlR?'hl-r':''}">$${fmtNum(s.r)}$</td>` + 
+            s.coefs.map((c, i) => `<td class="${isHl('top', i)}">$${fmtNum(c)}$</td>`).join("");
+
+  let mid = `<td class="rlabel"></td><td></td>` + 
+            s.products.slice(1).map((p, i) => `<td class="prod ${isHl('mid', i+1)}">$${fmtNum(p)}$</td>`).join("");
+
+  let bot = `<td class="rlabel"></td>` + 
+            s.sums.map((sum, i) => `<td class="${i===N-1?'rem':'sum'} ${isHl('bot', i)}">$${fmtNum(sum)}$</td>`).join("");
+
+  return `<div class="rtable"><table class="ruffini"><tr>${top}</tr><tr>${mid}</tr><tr class="divline">${bot}</tr></table></div>`;
+}
+
+function renderRuffiniTable(coefs,r,products,sums){
+  let top=`<td class="rlabel">$${fmtNum(r)}$</td>`+coefs.map(c=>`<td>$${fmtNum(c)}$</td>`).join("");
+  let mid=`<td class="rlabel"></td><td></td>`+products.slice(1).map(p=>`<td class="prod">$${fmtNum(p)}$</td>`).join("");
+  let bot=`<td class="rlabel"></td>`+sums.map((s,i)=>`<td class="${i===sums.length-1?'rem':'sum'}">$${fmtNum(s)}$</td>`).join("");
+  return `<div class="rtable"><table class="ruffini"><tr>${top}</tr><tr>${mid}</tr><tr class="divline">${bot}</tr></table></div>`;
+}
+
+/* ============================ REMAINDER THEOREM ============================ */
+function doRemainderCalc(){
+  const coefs = parseCoefs($("#remCoefIn").value);
+  const a = Number($("#remAIn").value);
+  const prev = $("#remPolyPrev");
+  const box = $("#remResultBox");
+  
+  if(coefs.length<2 || coefs.some(isNaN) || isNaN(a)){
+    prev.textContent = "—";
+    box.innerHTML = `<div class="note warn">${t("m_bad_input")}</div>`;
+    return;
+  }
+  
+  prev.innerHTML = `$P(x) = ${polyToStr(coefs)}$ &nbsp;|&nbsp; $a = ${fmtNum(a)}$`;
+  
+  const d = coefs.length - 1;
+  const terms = [];
+  coefs.forEach((c, i) => {
+    if (c === 0) return;
+    const p = d - i;
+    if (p === 0) {
+      terms.push(`${c < 0 ? '- ' : (terms.length ? '+ ' : '')}${fmtNum(Math.abs(c))}`);
+    } else {
+      terms.push(`${c < 0 ? '- ' : (terms.length ? '+ ' : '')}${fmtNum(Math.abs(c))}\\cdot (${fmtNum(a)})${p > 1 ? '^{' + p + '}' : ''}`);
+    }
+  });
+  
+  const val = R6(evalPoly(coefs, a));
+  const directSteps = `$P(${fmtNum(a)}) = ${terms.join(" ")} = ${fmtNum(val)}$`;
+  
+  const rf = ruffini(coefs, a);
+  const tableHtml = renderRuffiniTable(coefs, a, rf.products, rf.sums);
+  
+  box.innerHTML = `
+    <div style="margin-bottom:12px"><b>${t("rem_step_direct")}:</b></div>
+    <div class="poly" style="margin-bottom:14px">${directSteps}</div>
+    <div style="margin-bottom:8px"><b>${t("rem_step_ruffini")}:</b></div>
+    ${tableHtml}
+    <div class="note info" style="margin-top:14px">
+      ${t("rem_match_yes", {a: fmtNum(a), rem: fmtNum(val)})}
+    </div>
+  `;
+  renderKaTeX();
+}
+
+/* ============================ FACTOR THEOREM ============================ */
+function doFactorCheck(){
+  const coefs = parseCoefs($("#facCoefIn").value);
+  const a = Number($("#facAIn").value);
+  const prev = $("#facPolyPrev");
+  const box = $("#facResultBox");
+  
+  if(coefs.length<2 || coefs.some(isNaN) || isNaN(a)){
+    prev.textContent = "—";
+    box.innerHTML = `<div class="note warn">${t("m_bad_input")}</div>`;
+    return;
+  }
+  
+  prev.innerHTML = `$P(x) = ${polyToStr(coefs)}$ &nbsp;|&nbsp; Binomio candidato: $(x ${a>=0?'- '+fmtNum(a):'+ '+fmtNum(Math.abs(a))})$`;
+  
+  const rf = ruffini(coefs, a);
+  const rem = rf.remainder;
+  const isFac = Math.abs(rem) < 1e-9;
+  
+  const tableHtml = renderRuffiniTable(coefs, a, rf.products, rf.sums);
+  const qStr = polyToStr(rf.quotient);
+  const binom = `(x ${a>=0?'- '+fmtNum(a):'+ '+fmtNum(Math.abs(a))})`;
+  
+  let noteHtml = isFac 
+    ? `<div class="note info" style="font-size:14px"><b>${t("fac_is_factor", {a: fmtNum(a)})}</b></div>`
+    : `<div class="note warn" style="font-size:14px"><b>${t("fac_not_factor", {a: fmtNum(a), rem: fmtNum(rem)})}</b></div>`;
+
+  let qHtml = isFac
+    ? `<div style="margin-top:14px"><b>${t("fac_quotient")}</b>
+       <div class="poly" style="margin-top:6px">$P(x) = ${binom} \\cdot (${qStr})$</div></div>`
+    : '';
+
+  box.innerHTML = `
+    ${noteHtml}
+    <div style="margin:14px 0 8px"><b>${t("rem_step_ruffini")}:</b></div>
+    ${tableHtml}
+    ${qHtml}
+  `;
+  renderKaTeX();
+}
+
+/* ============================ RATIONAL ROOT THEOREM (p/q) ============================ */
+function doRationalCalc(){
+  const coefs = parseCoefs($("#ratCoefIn").value);
+  const box = $("#ratResultBox");
+  if(coefs.length<2 || coefs.some(isNaN)){
+    box.innerHTML = `<div class="note warn">${t("m_bad_input")}</div>`;
+    return;
+  }
+  if(!coefs.every(Number.isInteger)){
+    box.innerHTML = `<div class="note warn">${t("rat_nonint_err")}</div>`;
+    return;
+  }
+  const a0 = Math.abs(coefs[coefs.length-1]);
+  const an = Math.abs(coefs[0]);
+  if(a0 === 0){
+    box.innerHTML = `<div class="note info">${t("rat_zero_const")}</div>`;
+    return;
+  }
+  const ps = divisors(a0);
+  const qs = divisors(an);
+  const candsMap = new Map();
+
+  ps.forEach(p => {
+    qs.forEach(q => {
+      const val = p / q;
+      candsMap.set(val, { p, q, val });
+      candsMap.set(-val, { p: -p, q, val: -val });
+    });
+  });
+
+  const sortedVals = [...candsMap.values()].sort((a,b) => a.val - b.val);
+  let chipsHtml = sortedVals.map(c => {
+    const isRoot = Math.abs(evalPoly(coefs, c.val)) < 1e-9;
+    const signStr = c.val > 0 ? "+" : "";
+    const label = c.q === 1 ? `${signStr}${c.p}` : `${signStr}${c.p}/${c.q}`;
+    const cls = isRoot ? "chip primary" : "chip";
+    return `<button class="${cls}" onclick="toast('P(${label}) = ${fmtNum(evalPoly(coefs, c.val))}')">${label}</button>`;
+  }).join(" ");
+
+  box.innerHTML = `
+    <div><b>${t("rat_div_p", {a0})}</b> ${ps.join(", ")}</div>
+    <div style="margin-top:6px"><b>${t("rat_div_q", {an})}</b> ${qs.join(", ")}</div>
+    <div style="margin-top:14px"><b>${t("rat_cands_label")}</b></div>
+    <div class="chips" style="margin-top:8px">${chipsHtml}</div>
+  `;
+  renderKaTeX();
+}
+
+/* ============================ POLYNOMIAL BUILDER ============================ */
+function doPolyBuild(){
+  const roots = parseCoefs($("#buildRootsIn").value);
+  const lead = Number($("#buildLeadIn").value) || 1;
+  const box = $("#builderResultBox");
+  if(!roots.length || roots.some(isNaN)){
+    box.innerHTML = `<div class="note warn">${t("bld_err_input")}</div>`;
+    return;
+  }
+  let c = [lead];
+  roots.forEach(r => {
+    const next = new Array(c.length + 1).fill(0);
+    for(let i=0; i<c.length; i++){
+      next[i] += c[i];
+      next[i+1] -= c[i] * r;
+    }
+    c = next;
+  });
+  const polyStr = polyToStr(c);
+  box.innerHTML = `
+    <div class="poly">$${polyStr}$</div>
+    <div style="margin-top:8px;font-size:13px" class="muted">${t("sb_coef")}: <code>${c.join(" ")}</code></div>
+  `;
+  box.dataset.coefs = c.join(" ");
+  renderKaTeX();
+}
+
+/* ============================ QUIZ MODULE ============================ */
+let quizTimer = null;
+let quizTimeLeft = 60;
+let quizScore = 0;
+let quizCurrentAns = null;
+
+function startQuiz(){
+  quizScore = 0;
+  quizTimeLeft = 60;
+  $("#quizScore").textContent = quizScore;
+  $("#quizTimer").textContent = quizTimeLeft + "s";
+  if(quizTimer) clearInterval(quizTimer);
+  quizTimer = setInterval(() => {
+    quizTimeLeft--;
+    $("#quizTimer").textContent = quizTimeLeft + "s";
+    if(quizTimeLeft <= 0){
+      clearInterval(quizTimer);
+      $("#quizQuestionBox").innerHTML = `<b>${t("quiz_time_up", {score: quizScore})}</b>`;
+      $("#quizOptionsBox").innerHTML = "";
+    }
+  }, 1000);
+  nextQuizQuestion();
+}
+
+function nextQuizQuestion(){
+  if(quizTimeLeft <= 0) return;
+  const rnd = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
+  const r = rnd(-3, 3) || 1;
+  const roots = [r, rnd(-3, 3)];
+  let c = [1];
+  roots.forEach(rt => {
+    const next = new Array(c.length + 1).fill(0);
+    for(let i=0; i<c.length; i++){ next[i] += c[i]; next[i+1] -= c[i] * rt; }
+    c = next;
+  });
+  
+  const rf = ruffini(c, r);
+  quizCurrentAns = rf.remainder;
+  
+  const rStr = r >= 0 ? "− " + r : "+ " + Math.abs(r);
+  $("#quizQuestionBox").innerHTML = t("quiz_question", { poly: polyToStr(c), r: rStr });
+  
+  const options = new Set([rf.remainder]);
+  while(options.size < 4){
+    options.add(rf.remainder + rnd(-5, 5));
+  }
+  const optsArray = [...options].sort(() => Math.random() - 0.5);
+  $("#quizOptionsBox").innerHTML = optsArray.map(opt => 
+    `<button class="btn" onclick="checkQuizAns(${opt})">${opt}</button>`
+  ).join("");
+  renderKaTeX();
+}
+
+function checkQuizAns(val){
+  if(val === quizCurrentAns){
+    quizScore++;
+    $("#quizScore").textContent = quizScore;
+    toast("¡Correcto!");
+  } else {
+    toast(`Incorrecto. Era ${quizCurrentAns}`);
+  }
+  nextQuizQuestion();
+}
+
+/* ============================ ANIMATION PLAYER ============================ */
+let animTimer = null;
+
+function animStep(dir){
+  if(!lastAnalysis || !lastAnalysis.steps.length) return;
+  const currentPass = lastAnalysis.steps[animPassIndex];
+  const maxSubSteps = getTotalSubSteps(currentPass);
+
+  if(dir > 0){
+    animStepIndex++;
+    if(animStepIndex >= maxSubSteps){
+      animStepIndex = 0;
+      animPassIndex = (animPassIndex + 1) % lastAnalysis.steps.length;
+    }
+  } else {
+    animStepIndex--;
+    if(animStepIndex < 0){
+      animPassIndex = (animPassIndex - 1 + lastAnalysis.steps.length) % lastAnalysis.steps.length;
+      animStepIndex = getTotalSubSteps(lastAnalysis.steps[animPassIndex]) - 1;
+    }
+  }
+  renderSteps(lastAnalysis);
+}
+
+function stopAnim(){
+  if(animTimer){
+    clearInterval(animTimer);
+    animTimer = null;
+  }
+  const btn = $("#animPlay");
+  if(btn) btn.textContent = "▶";
+}
+
+function toggleAnim(){
+  if(!lastAnalysis || !lastAnalysis.steps.length) return;
+  if(animTimer){
+    stopAnim();
+  } else {
+    const btn = $("#animPlay");
+    if(btn) btn.textContent = "⏸";
+    const getInterval = () => Number($("#animSpeedSel")?.value || 1200);
+    
+    animTimer = setInterval(() => {
+      if(!lastAnalysis || !lastAnalysis.steps.length){
+        stopAnim();
+        return;
+      }
+      animStep(1);
+    }, getInterval());
+  }
+}
+
+/* ============================ MARKDOWN EXPORT ============================ */
+function exportMarkdown(){
+  if(!lastAnalysis) return;
+  const A = lastAnalysis;
+  let md = `### Análisis de Polinomio: ${polyToStr(A.coefs)}\n\n`;
+  md += `- **Raíces Racionales:** ${A.rational.join(", ") || "Ninguna"}\n`;
+  md += `- **Raíces Irracionales:** ${A.irrational.join(", ") || "Ninguna"}\n`;
+  md += `- **Factorización:** \`${A.factorization}\`\n\n`;
+  md += `#### Desarrollos por División Sintética (Ruffini)\n`;
+  A.steps.forEach((s, idx) => {
+    md += `\n**Paso ${idx+1}: Divisor (x - ${fmtNum(s.r)})**\n`;
+    md += `| Coeficientes | ${s.coefs.join(" | ")} |\n`;
+    md += `| Productos | ${s.products.map(p=>p===null?"":fmtNum(p)).join(" | ")} |\n`;
+    md += `| Sumas / Resto | ${s.sums.map(fmtNum).join(" | ")} |\n`;
+  });
+  copy(md);
+}
+
+/* ============================ GRAPH (With Retina/HiDPI Fix) ============================ */
+let graphView=null;
+let graphHover=null;
+function computeDefaultView(){
+  const c=lastAnalysis.coefs;
+  const reals=[...lastAnalysis.rational,...lastAnalysis.irrational];
+  let xmax=5; if(reals.length) xmax=Math.max(3, Math.max(...reals.map(Math.abs))*1.4);
+  const xmin=-xmax;
+  let ys=[]; const N=400;
+  for(let i=0;i<=N;i++){ const x=xmin+(xmax-xmin)*i/N; ys.push(evalPoly(c,x)); }
+  let ymin=Math.min(...ys), ymax=Math.max(...ys);
+  if(ymin===ymax){ ymin-=1; ymax+=1; }
+  const pad=(ymax-ymin)*0.1; ymin-=pad; ymax+=pad;
+  return {xmin,xmax,ymin,ymax};
+}
+
+function resizeCanvas(cv) {
+  const dpr = window.devicePixelRatio || 1;
+  const rect = cv.getBoundingClientRect();
+  const w = Math.floor(rect.width) || 400;
+  const h = Math.floor(rect.height) || 320;
+  
+  if (cv.width !== w * dpr || cv.height !== h * dpr) {
+    cv.width = w * dpr;
+    cv.height = h * dpr;
+  }
+  return { w, h, dpr };
+}
+
+function drawGraph(){
+  const cv = $("#graph");
+  if(!cv) return; 
+  const ctx = cv.getContext("2d");
+  const { w: W, h: H, dpr } = resizeCanvas(cv);
+
+  ctx.save();
+  ctx.scale(dpr, dpr);
+
+  const css = getComputedStyle(document.body);
+  const line = css.getPropertyValue("--line").trim() || "#1e2635";
+  const accent = css.getPropertyValue("--accent").trim() || "#39ffb0";
+  const accent2 = css.getPropertyValue("--accent-2").trim() || "#4d8dff";
+  const danger = css.getPropertyValue("--danger").trim() || "#ff5c72";
+  const txt = css.getPropertyValue("--muted").trim() || "#8a93a6";
+  const bg = css.getPropertyValue("--panel-2").trim() || "#121824";
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  if(!lastAnalysis){
+    ctx.fillStyle = txt;
+    ctx.font = "14px monospace";
+    ctx.fillText("—", W / 2, H / 2);
+    ctx.restore();
+    return;
+  }
+  if(!graphView) graphView = computeDefaultView();
+  
+  const c = lastAnalysis.coefs;
+  const { xmin, xmax, ymin, ymax } = graphView;
+  const X = x => (x - xmin) / (xmax - xmin) * W;
+  const Y = y => H - (y - ymin) / (ymax - ymin) * H;
+
+  // --- GRID LINES ---
+  ctx.strokeStyle = line;
+  ctx.lineWidth = 0.5;
+  ctx.globalAlpha = 0.4;
+  ctx.beginPath();
+
+  const dx = (xmax - xmin);
+  const stepX = Math.pow(10, Math.floor(Math.log10(dx / 5))) || 1;
+  const startX = Math.ceil(xmin / stepX) * stepX;
+  for(let x = startX; x <= xmax; x += stepX){
+    const px = X(x);
+    ctx.moveTo(px, 0); ctx.lineTo(px, H);
+  }
+
+  const dy = (ymax - ymin);
+  const stepY = Math.pow(10, Math.floor(Math.log10(dy / 5))) || 1;
+  const startY = Math.ceil(ymin / stepY) * stepY;
+  for(let y = startY; y <= ymax; y += stepY){
+    const py = Y(y);
+    ctx.moveTo(0, py); ctx.lineTo(W, py);
+  }
+  ctx.stroke();
+  ctx.globalAlpha = 1.0;
+
+  // --- MAIN AXES ---
+  ctx.strokeStyle = line;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  if(0 >= ymin && 0 <= ymax){ ctx.moveTo(0, Y(0)); ctx.lineTo(W, Y(0)); }
+  if(0 >= xmin && 0 <= xmax){ ctx.moveTo(X(0), 0); ctx.lineTo(X(0), H); }
+  ctx.stroke();
+  
+  // --- POLYNOMIAL CURVE ---
+  ctx.strokeStyle = accent2;
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  const N = Math.max(400, W);
+  for(let i = 0; i <= N; i++){
+    const x = xmin + (xmax - xmin) * i / N;
+    const py = Y(evalPoly(c, x));
+    if(i === 0) ctx.moveTo(X(x), py);
+    else ctx.lineTo(X(x), py);
+  }
+  ctx.stroke();
+  
+  // --- Y-INTERCEPT POINT ---
+  const yIntercept = c[c.length - 1];
+  if(0 >= xmin && 0 <= xmax && yIntercept >= ymin && yIntercept <= ymax){
+    ctx.fillStyle = danger;
+    ctx.beginPath();
+    ctx.arc(X(0), Y(yIntercept), 4.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // --- REAL ROOTS POINTS ---
+  const reals = groupReal([...lastAnalysis.rational, ...lastAnalysis.irrational]);
+  reals.forEach(g => {
+    const r = g.v;
+    if(r < xmin || r > xmax) return;
+    const px = X(r), py = Y(0);
+    ctx.fillStyle = accent;
+    ctx.beginPath();
+    ctx.arc(px, py, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 1.4;
+    for(let k = 0; k < g.m; k++){
+      ctx.beginPath();
+      ctx.arc(px, py, 8 + k * 4, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.fillStyle = txt;
+    ctx.font = "11px monospace";
+    ctx.fillText(fmtNum(r) + (g.m > 1 ? " ×" + g.m : ""), px + 8 + g.m * 4, py - 8);
+  });
+    
+  // --- HOVER & MAGNETIC SNAP EFFECT ---
+  if(graphHover !== null && graphHover >= xmin && graphHover <= xmax){
+    let hx = graphHover;
+    let hy = evalPoly(c, hx);
+
+    // Reduced magnetic snap distance threshold in screen pixels (8px)
+    const SNAP_PIXELS = 8;
+    const snapDistanceX = (SNAP_PIXELS / W) * (xmax - xmin);
+
+    // Check snap to real roots
+    reals.forEach(g => {
+      if(Math.abs(g.v - graphHover) < snapDistanceX){
+        hx = g.v;
+        hy = 0;
+      }
+    });
+
+    // Check snap to Y-intercept
+    if(Math.abs(graphHover) < snapDistanceX && yIntercept >= ymin && yIntercept <= ymax){
+      hx = 0;
+      hy = yIntercept;
+    }
+
+    ctx.strokeStyle = txt;
+    ctx.globalAlpha = .6;
+    ctx.setLineDash([4, 4]);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(X(hx), 0);
+    ctx.lineTo(X(hx), H);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
+    
+    if(hy >= ymin && hy <= ymax){
+      ctx.fillStyle = accent2;
+      ctx.beginPath();
+      ctx.arc(X(hx), Y(hy), 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = bg;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+  }
+
+  ctx.restore();
+}
+
+function setupGraphInteraction(){
+  const cv=$("#graph");
+  const toData=(clientX,clientY)=>{ const r=cv.getBoundingClientRect();
+    const px=(clientX-r.left);
+    const py=(clientY-r.top);
+    const v=graphView; return {x:v.xmin+px/r.width*(v.xmax-v.xmin), y:v.ymin+(r.height-py)/r.height*(v.ymax-v.ymin)}; };
+  cv.addEventListener("wheel",e=>{ if(!graphView) return; e.preventDefault();
+    const d=toData(e.clientX,e.clientY); graphZoom(e.deltaY>0?1.12:0.89,d.x,d.y); drawGraph(); },{passive:false});
+  let drag=null;
+  const startDrag=(cx,cy)=>{ if(!graphView) return; drag={cx,cy,v:{...graphView}}; cv.style.cursor="grabbing"; };
+  const moveDrag=(cx,cy)=>{ if(!drag) return; const r=cv.getBoundingClientRect();
+    const dx=(cx-drag.cx)/r.width*(drag.v.xmax-drag.v.xmin);
+    const dy=(cy-drag.cy)/r.height*(drag.v.ymax-drag.v.ymin);
+    graphView.xmin=drag.v.xmin-dx; graphView.xmax=drag.v.xmax-dx;
+    graphView.ymin=drag.v.ymin+dy; graphView.ymax=drag.v.ymax+dy; drawGraph(); };
+  const endDrag=()=>{ if(drag){ drag=null; cv.style.cursor="grab"; } };
+  cv.addEventListener("mousedown",e=>startDrag(e.clientX,e.clientY));
+  window.addEventListener("mousemove",e=>moveDrag(e.clientX,e.clientY));
+  window.addEventListener("mouseup",endDrag);
+  cv.addEventListener("dblclick",()=>{ graphView=lastAnalysis?computeDefaultView():null; drawGraph(); });
+  
+  const ro=$("#graphReadout");
+  cv.addEventListener("mousemove",e=>{ if(!graphView||!lastAnalysis) return;
+    const d=toData(e.clientX,e.clientY); graphHover=d.x;
+    
+    let activeX = d.x;
+    let activeY = evalPoly(lastAnalysis.coefs, activeX);
+
+    // Snap readout for real roots & Y-intercept with smaller 8px threshold
+    const reals = groupReal([...lastAnalysis.rational, ...lastAnalysis.irrational]);
+    const snapDistanceX = (8 / cv.getBoundingClientRect().width) * (graphView.xmax - graphView.xmin);
+    reals.forEach(g => {
+      if(Math.abs(g.v - activeX) < snapDistanceX){ activeX = g.v; activeY = 0; }
+    });
+    if(Math.abs(activeX) < snapDistanceX){ activeX = 0; activeY = lastAnalysis.coefs[lastAnalysis.coefs.length - 1]; }
+
+    ro.innerHTML=`x = <b>${fmtNum(activeX)}</b> · f(x) = <b>${fmtNum(activeY)}</b>`;
+    if(!drag) drawGraph(); });
+  cv.addEventListener("mouseleave",()=>{ graphHover=null; ro.textContent=""; drawGraph(); });
+  
+  let pinch=null;
+  cv.addEventListener("touchstart",e=>{ if(!graphView) return;
+    if(e.touches.length===1) startDrag(e.touches[0].clientX,e.touches[0].clientY);
+    else if(e.touches.length===2){ drag=null;
+      const dx=e.touches[0].clientX-e.touches[1].clientX, dy=e.touches[0].clientY-e.touches[1].clientY;
+      const mx=(e.touches[0].clientX+e.touches[1].clientX)/2, my=(e.touches[0].clientY+e.touches[1].clientY)/2;
+      pinch={dist:Math.hypot(dx,dy),center:toData(mx,my)}; } },{passive:false});
+  cv.addEventListener("touchmove",e=>{ if(!graphView) return; e.preventDefault();
+    if(e.touches.length===1&&drag) moveDrag(e.touches[0].clientX,e.touches[0].clientY);
+    else if(e.touches.length===2&&pinch){
+      const dx=e.touches[0].clientX-e.touches[1].clientX, dy=e.touches[0].clientY-e.touches[1].clientY;
+      const nd=Math.hypot(dx,dy); if(nd>0){ graphZoom(pinch.dist/nd,pinch.center.x,pinch.center.y); pinch.dist=nd; drawGraph(); } } },{passive:false});
+  cv.addEventListener("touchend",e=>{ if(e.touches.length===0){ endDrag(); pinch=null; } });
+  
+  window.addEventListener("resize", drawGraph);
+}
+
+/* ============================ SANDBOX ============================ */
+let sb = { coefs:[1,-3,2], r:1, cells:[], solution:null, hintLevel:0 };
+function buildRChips(){
+  const box=$("#rChips"); if(!box) return; box.innerHTML="";
+  [-3,-2,-1,1,2,3].forEach(v=>{ const b=document.createElement("button");
+    b.className="chip"; b.textContent=(v>0?"+":"")+v; b.dataset.testid="rchip-"+v;
+    b.onclick=()=>{ $("#sbR").value=v; }; box.appendChild(b); });
+}
+function generateProblem(diff){
+  const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+  let roots, r;
+  if(diff==="easy"){ roots=[rnd(-3,3)]; r=roots[0]; roots.push(rnd(-4,4)); }
+  else if(diff==="medium"){ roots=[rnd(-4,4),rnd(-4,4)]; r=roots[0]; }
+  else if(diff==="hard"){ roots=[rnd(-5,5),rnd(-5,5),rnd(-5,5)]; r=roots[0]; }
+  else { roots=[rnd(-6,6),rnd(-6,6),rnd(-6,6),rnd(-6,6)]; r=roots[0]; }
+  
+  let c=[1];
+  roots.forEach(rt=>{
+    const next = new Array(c.length + 1).fill(0);
+    for(let i=0; i<c.length; i++){
+      next[i] += c[i];
+      next[i+1] -= c[i] * rt;
+    }
+    c = next;
+  });
+  if(diff==="hard"||diff==="genius"){ const s=rnd(1,3); c=c.map(x=>x*s); }
+  $("#sbCoef").value=c.join(" ");
+  $("#sbR").value=r;
+  buildSandbox();
+}
+function buildSandbox(){
+  sb.coefs=parseCoefs($("#sbCoef").value).filter(x=>!isNaN(x));
+  sb.r=Number($("#sbR").value);
+  if(sb.coefs.length<2||isNaN(sb.r)){ $("#sbTableBox").innerHTML=`<div class="note warn">${t("m_bad_input")}</div>`; return; }
+  sb.solution=ruffini(sb.coefs, sb.r);
+  sb.hintLevel=0;
+  $("#sbFeedback").innerHTML="";
+  renderSandboxTable();
+}
+function renderSandboxTable(){
+  const {coefs,r}=sb;
+  let top=`<td class="rlabel">${fmtNum(r)}</td>`+coefs.map(c=>`<td>${fmtNum(c)}</td>`).join("");
+  let mid=`<td class="rlabel"></td><td></td>`;
+  for(let i=1;i<coefs.length;i++) mid+=`<td><input class="cellin" data-kind="prod" data-i="${i}" data-testid="prod-${i}" inputmode="numeric" aria-label="Product column ${i}" /></td>`;
+  let bot=`<td class="rlabel"></td>`;
+  for(let i=0;i<coefs.length;i++){ const isRem=i===coefs.length-1;
+    bot+=`<td><input class="cellin" data-kind="sum" data-i="${i}" data-testid="sum-${i}" inputmode="numeric" aria-label="Sum column ${i}" style="${isRem?'font-weight:700':''}" /></td>`; }
+  $("#sbTableBox").innerHTML=`<table class="ruffini"><tr>${top}</tr><tr>${mid}</tr><tr class="divline">${bot}</tr></table>`;
+
+  $$("#sbTableBox .cellin").forEach((inp, idx, arr)=>{
+    inp.addEventListener("keydown", (e)=>{
+      if(e.key === "Enter"){
+        e.preventDefault();
+        if(idx < arr.length - 1) arr[idx+1].focus();
+        else verifySandbox();
+      }
+    });
+  });
+}
+function readCells(){
+  const prods={}, sums={};
+  $$("#sbTableBox .cellin").forEach(inp=>{
+    const v=inp.value.trim(); const val = v===""?null:Number(v.replace(",","."));
+    if(inp.dataset.kind==="prod") prods[inp.dataset.i]= (v===""?null:val);
+    else sums[inp.dataset.i]= (v===""?null:val);
+  });
+  return {prods,sums};
+}
+function verifySandbox(){
+  if(!sb.solution) return;
+  const {prods,sums}=readCells();
+  const sol=sb.solution;
+  
+  let empty=false;
+  $$("#sbTableBox .cellin").forEach(i=>{ if(i.value.trim()==="") empty=true; });
+  if(empty){ feedback("hint", t("fb_empty")); return; }
+  
+  $$("#sbTableBox .cellin").forEach(i=>i.classList.remove("good","bad"));
+  const near=(a,b)=>Math.abs(a-b)<1e-4;
+  
+  let firstErr=null;
+  const check=(inp,expected,why)=>{
+    const got=Number(inp.value.replace(",","."));
+    if(near(got,expected)) inp.classList.add("good");
+    else { inp.classList.add("bad"); if(!firstErr) firstErr={inp,got,expected,why}; }
+  };
+  $$("#sbTableBox .cellin").forEach(inp=>{
+    const i=Number(inp.dataset.i);
+    if(inp.dataset.kind==="sum"){
+      check(inp, sol.sums[i], i===0? "" : t("fb_why_sum"));
+    } else {
+      check(inp, sol.products[i], t("fb_why_prod"));
+    }
+  });
+  if(firstErr){
+    const idx=[...$$("#sbTableBox .cellin")].indexOf(firstErr.inp)+1;
+    feedback("err", t("fb_wrong_cell",{i:idx,got:fmtNum(firstErr.got),exp:fmtNum(firstErr.expected),why:firstErr.why}));
+    breakStreak();
+    return;
+  }
+  
+  const pts = sb.coefs.length + (sol.remainder===0?5:2);
+  addScore(pts);
+  const msg = sol.remainder===0 ? t("fb_correct",{p:pts}) : t("fb_correct_r",{rem:fmtNum(sol.remainder),p:pts});
+  feedback("ok", msg);
+  addHistory({type:"practice", coefs:sb.coefs, poly:polyToStr(sb.coefs),
+    r:sb.r, remainder:sol.remainder, correct:true, ts:Date.now()});
+}
+function feedback(kind,msg){ $("#sbFeedback").innerHTML=`<div class="feedback ${kind}">${msg}</div>`; }
+function giveHint(){
+  if(!sb.solution) return;
+  const sol=sb.solution; const cells=$$("#sbTableBox .cellin");
+  const order=[];
+  const sum0=cells.find(c=>c.dataset.kind==="sum"&&c.dataset.i==="0");
+  order.push({inp:sum0,kind:"sum",i:0});
+  for(let i=1;i<sb.coefs.length;i++){
+    order.push({inp:cells.find(c=>c.dataset.kind==="prod"&&c.dataset.i==String(i)),kind:"prod",i});
+    order.push({inp:cells.find(c=>c.dataset.kind==="sum"&&c.dataset.i==String(i)),kind:"sum",i});
+  }
+  const nextEmpty=order.find(o=>o.inp && o.inp.value.trim()==="");
+  if(!nextEmpty){ feedback("hint", t("hint_done")); return; }
+  const {kind,i}=nextEmpty;
+  if(kind==="sum"&&i===0){ feedback("hint", t("hint_first")); }
+  else if(kind==="prod"){ feedback("hint", t("hint_prod",{s:fmtNum(sol.sums[i-1]),r:fmtNum(sb.r),p:fmtNum(sol.products[i])})); }
+  else { feedback("hint", t("hint_sum",{c:fmtNum(sb.coefs[i]),p:fmtNum(sol.products[i]),s:fmtNum(sol.sums[i])})); }
+}
+function revealAnswer(){
+  if(!sb.solution) return; const sol=sb.solution;
+  $$("#sbTableBox .cellin").forEach(inp=>{
+    const i=Number(inp.dataset.i);
+    inp.value = inp.dataset.kind==="prod"? fmtNum(sol.products[i]) : fmtNum(sol.sums[i]);
+    inp.classList.add("good");
+  });
+  feedback("hint", t("revealed")); breakStreak();
+}
+
+/* ============================ score ============================ */
+function getScore(){ return { score:+localStorage.getItem(LS.score)||0,
+  streak:+localStorage.getItem(LS.streak)||0, best:+localStorage.getItem(LS.best)||0 }; }
+function renderScore(){ const s=getScore();
+  $("#stScore").textContent=s.score; $("#stStreak").textContent=s.streak; $("#stBest").textContent=s.best; }
+function addScore(pts){ const s=getScore();
+  s.score+=pts; s.streak+=1; s.best=Math.max(s.best,s.streak);
+  localStorage.setItem(LS.score,s.score); localStorage.setItem(LS.streak,s.streak); localStorage.setItem(LS.best,s.best);
+  renderScore(); }
+function breakStreak(){ localStorage.setItem(LS.streak,0); renderScore(); }
+
+/* ============================ history ============================ */
+function getHist(){ try{ return JSON.parse(localStorage.getItem(LS.hist))||[]; }catch(e){ return []; } }
+function setHist(h){ localStorage.setItem(LS.hist, JSON.stringify(h.slice(0,200))); }
+function addHistory(entry){ const h=getHist(); h.unshift(entry); setHist(h); renderHist(); }
+function renderHist(){
+  const h=getHist(); const box=$("#histList");
+  if(!h.length){ box.innerHTML=`<div class="muted" style="padding:10px">—</div>`; return; }
+  box.innerHTML=h.map((e,idx)=>{
+    const d=new Date(e.ts); const badge=e.type==="solve"?"SOLVE":"PRACTICE";
+    const sub = e.type==="solve"? (e.factor||"") : ("r="+fmtNum(e.r)+", "+t("r_remainder")+"="+fmtNum(e.remainder));
+    return `<div class="hitem" data-idx="${idx}" data-testid="hist-item-${idx}">
+      <div class="ht">${e.poly}</div>
+      <div class="hm"><span>${sub}</span><span class="badge">${badge}</span></div>
+      <div class="hm"><span>${d.toLocaleString()}</span></div></div>`;
+  }).join("");
+  $$("#histList .hitem").forEach(el=>el.onclick=()=>reopenHist(+el.dataset.idx));
+}
+function reopenHist(idx){ const e=getHist()[idx]; if(!e) return;
+  if(e.type==="solve"){ switchTab("resolver"); $("#coefIn").value=e.coefs.join(" "); doSolve(false); }
+  else { switchTab("sandbox"); $("#sbCoef").value=e.coefs.join(" "); $("#sbR").value=e.r; buildSandbox(); }
+  closeDrawer();
+}
+function download(name, content, type){
+  const blob=new Blob([content],{type}); const url=URL.createObjectURL(blob);
+  const a=document.createElement("a"); a.href=url; a.download=name; a.click(); URL.revokeObjectURL(url);
+}
+function exportJSON(){ download("ruffini-history.json", JSON.stringify(getHist(),null,2), "application/json"); }
+function exportCSV(){
+  const h=getHist();
+  const rows=[["type","polynomial","r","remainder","factorization","correct","timestamp"]];
+  h.forEach(e=>rows.push([e.type, e.poly, e.r??"", e.remainder??"", (e.factor||"").replaceAll(","," "), e.correct??"", new Date(e.ts).toISOString()]));
+  const csv=rows.map(r=>r.map(c=>`"${String(c).replaceAll('"','""')}"`).join(",")).join("\n");
+  download("ruffini-history.csv", csv, "text/csv");
+}
+function importJSON(file){ const rd=new FileReader();
+  rd.onload=()=>{ try{ const data=JSON.parse(rd.result); if(Array.isArray(data)){ setHist(data); renderHist(); toast(t("m_imported")); } }catch(e){ toast("✕"); } };
+  rd.readAsText(file); }
+
+/* ============================ drawer ============================ */
+function openDrawer(){ $("#drawer").classList.add("open"); $("#overlay").classList.add("on"); renderHist(); }
+function closeDrawer(){ $("#drawer").classList.remove("open"); $("#overlay").classList.remove("on"); }
+
+/* ============================ share hash ============================ */
+function loadFromHash(){
+  const m=/p=([^&]+)/.exec(location.hash);
+  if(m){ try{ const c=decodeURIComponent(m[1]).replace(/,/g," "); $("#coefIn").value=c; return true; }catch(e){} }
+  return false;
+}
+
+function getHtmlGuideUrl(selectedLang) {
+  const map = {
+    es: "guia-español.html",
+    eu: "gida-euskara.html",
+    gl: "guia-galego.html",
+    fr: "guide-francais.html",
+    de: "leitfaden-deutsch.html",
+    pl: "przewodnik-polski.html",
+    ca: "guia-catala.html",
+    va: "guia-valencia.html",
+    ast: "guia-asturianu.html",
+    en: "guide-english.html"
+  };
+  const fileName = map[selectedLang] || "guide-english.html";
+  return `https://ruffini.pages.dev/${fileName}`;
+}
+
+function setupKeyboardShortcuts(){
+  window.addEventListener("keydown", (e) => {
+    if((e.ctrlKey || e.metaKey) && e.key === "Enter"){
+      e.preventDefault();
+      doSolve(true);
+    }
+    if(e.altKey && e.key >= "1" && e.key <= "8"){
+      e.preventDefault();
+      const tabNames = ["resolver","remainder","factor","rational","builder","quiz","sandbox","learn"];
+      const index = parseInt(e.key) - 1;
+      if(tabNames[index]) switchTab(tabNames[index]);
+    }
+  });
+}
+
+/* ============================ Boot & Listeners ============================ */
+function init(){
+  const th = localStorage.getItem(LS.theme) || "dark";
+  document.body.dataset.theme = th;
+  if(localStorage.getItem(LS.motion) === "off") document.body.classList.add("noanim");
+  
+  buildLangSel();
+  applyI18n();
+  renderScore();
+  renderHist();
+  setupKeyboardShortcuts();
+
+  $("#langSel").onchange = e => { 
+    lang = e.target.value;
+    localStorage.setItem(LS.lang, lang);
+    applyI18n();
+    if(lastAnalysis){
+      renderResults(lastAnalysis);
+      renderSteps(lastAnalysis);
+      renderExplanation(lastAnalysis);
+    } 
+    if(sb.solution) renderSandboxTable(); 
+    doRemainderCalc();
+    doFactorCheck();
+  };
+  
+  $("#themeBtn").onclick = () => setTheme(document.body.dataset.theme === "dark" ? "light" : "dark");
+  $("#motionBtn").onclick = () => {
+    document.body.classList.toggle("noanim");
+    localStorage.setItem(LS.motion, document.body.classList.contains("noanim") ? "off" : "on");
+  };
+  
+  $("#historyBtn").onclick = openDrawer;
+  $("#drawerClose").onclick = closeDrawer;
+  $("#overlay").onclick = closeDrawer;
+
+  $("#tab-resolver").onclick = () => switchTab("resolver");
+  $("#tab-remainder").onclick = () => switchTab("remainder");
+  $("#tab-factor").onclick = () => switchTab("factor");
+  $("#tab-rational").onclick = () => switchTab("rational");
+  $("#tab-builder").onclick = () => switchTab("builder");
+  $("#tab-quiz").onclick = () => switchTab("quiz");
+  $("#tab-sandbox").onclick = () => switchTab("sandbox");
+  $("#tab-learn").onclick = () => switchTab("learn");
+
+  $("#solveBtn").onclick = () => doSolve(true);
+  $("#speakBtn").onclick = speakResults;
+  $("#coefIn").addEventListener("keydown", e => { if(e.key === "Enter") doSolve(true); });
+  $("#shareBtn").onclick = () => { doSolve(false); copy(location.href).then(() => toast(t("m_sharecopied"))); };
+  $("#printBtn").onclick = () => window.print();
+  $("#graphReset").onclick = () => { graphView = lastAnalysis ? computeDefaultView() : null; drawGraph(); };
+  
+  setupGraphInteraction();
+  
+  $("#copyFact").onclick = () => { if(lastAnalysis) copy(lastAnalysis.factorization); };
+  $("#copyRoots").onclick = () => {
+    if(!lastAnalysis) return;
+    const parts = [
+      ...lastAnalysis.rational.map(fmtNum),
+      ...lastAnalysis.irrational.map(fmtNum),
+      ...lastAnalysis.complex.map(c => `${fmtNum(c.re)}${c.im >= 0 ? "+" : "−"}${fmtNum(Math.abs(c.im))}i`)
+    ];
+    copy(parts.join(", "));
+  };
+
+  $("#calcRemBtn").onclick = doRemainderCalc;
+  $("#remCoefIn").addEventListener("keydown", e => { if(e.key === "Enter") doRemainderCalc(); });
+  $("#remAIn").addEventListener("keydown", e => { if(e.key === "Enter") doRemainderCalc(); });
+  
+  $("#checkFacBtn").onclick = doFactorCheck;
+  $("#facCoefIn").addEventListener("keydown", e => { if(e.key === "Enter") doFactorCheck(); });
+  $("#facAIn").addEventListener("keydown", e => { if(e.key === "Enter") doFactorCheck(); });
+
+  $("#calcRatBtn").onclick = doRationalCalc;
+  $("#ratCoefIn").addEventListener("keydown", e => { if(e.key === "Enter") doRationalCalc(); });
+
+  $("#buildPolyBtn").onclick = doPolyBuild;
+  $("#sendToResolverBtn").onclick = () => {
+    const coefsStr = $("#builderResultBox").dataset.coefs;
+    if(coefsStr){ switchTab("resolver"); $("#coefIn").value = coefsStr; doSolve(true); }
+  };
+  $("#sendToSandboxBtn").onclick = () => {
+    const coefsStr = $("#builderResultBox").dataset.coefs;
+    if(coefsStr){ switchTab("sandbox"); $("#sbCoef").value = coefsStr; buildSandbox(); }
+  };
+
+  $("#startQuizBtn").onclick = startQuiz;
+  window.checkQuizAns = checkQuizAns;
+
+  $("#animPrev").onclick = () => { stopAnim(); animStep(-1); };
+  $("#animNext").onclick = () => { stopAnim(); animStep(1); };
+  $("#animPlay").onclick = () => toggleAnim();
+  $("#animSpeedSel").onchange = () => {
+    if(animTimer){
+      stopAnim();
+      toggleAnim();
+    }
+  };
+
+  $("#exportMdBtn").onclick = exportMarkdown;
+
+  $$("#diffChips .chip").forEach(ch => ch.onclick = () => {
+    $$("#diffChips .chip").forEach(c => c.setAttribute("aria-pressed", "false"));
+    ch.setAttribute("aria-pressed", "true");
+  });
+  
+  $("#genBtn").onclick = () => {
+    const d = $('#diffChips .chip[aria-pressed="true"]').dataset.diff;
+    generateProblem(d);
+  };
+  
+  $("#sbBuild").onclick = buildSandbox;
+  $("#verifyBtn").onclick = verifySandbox;
+  $("#hintBtn").onclick = giveHint;
+  $("#revealBtn").onclick = revealAnswer;
+
+  $("#expJson").onclick = exportJSON;
+  $("#expCsv").onclick = exportCSV;
+  $("#clearHist").onclick = () => { setHist([]); renderHist(); toast(t("m_cleared")); };
+  $("#impBtn").onclick = () => $("#impFile").click();
+  $("#impFile").onchange = e => { if(e.target.files[0]) importJSON(e.target.files[0]); };
+
+  $("#downloadPdfBtn").onclick = () => {
+    const htmlLang = $("#pdfLangSel").value;
+    const url = getHtmlGuideUrl(htmlLang);
+    window.open(url, "_blank");
+  };
+
+  loadFromHash();
+  doSolve(false);
+  buildSandbox();
+  switchTab("resolver");
+}
+
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>

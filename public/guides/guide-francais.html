@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ruffini Lab — Guide Académique (Français)</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root { --bg:#0b0f17; --panel:#111827; --panel-2:#1a2234; --line:#1e293b; --txt:#f1f5f9; --muted:#94a3b8; --accent:#10b981; --accent-2:#38bdf8; --danger:#f87171; --mono:"IBM Plex Mono",monospace; --sans:"Plus Jakarta Sans",system-ui,sans-serif; }
+  *{box-sizing:border-box}
+  body{background:var(--bg);color:var(--txt);font-family:var(--sans);line-height:1.65;margin:0;padding:24px}
+  .noprint-bar{max-width:860px;margin:0 auto 24px;padding:14px 20px;background:var(--panel);border:1px solid var(--line);border-radius:12px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .actions{display:flex;gap:10px;align-items:center}
+  .btn{background:var(--accent);color:#04120c;font-weight:700;border:none;padding:10px 18px;border-radius:10px;cursor:pointer;font-family:var(--sans);font-size:14px;text-decoration:none}
+  .btn.sec{background:var(--panel-2);color:var(--txt);border:1px solid var(--line);font-weight:600}
+  .doc{max-width:860px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:40px}
+  header{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:28px}
+  .logo{font-family:var(--mono);font-weight:700;font-size:18px;color:var(--accent)}
+  h1{font-size:28px;margin:10px 0 6px;line-height:1.25}
+  .subtitle{color:var(--muted);font-size:15px}
+  h2{color:var(--accent);font-size:19px;border-bottom:1px solid var(--line);padding-bottom:6px;margin-top:30px}
+  h3{color:var(--accent-2);font-size:16px;margin-top:18px;margin-bottom:6px}
+  p{font-size:15px;margin:8px 0}
+  code{font-family:var(--mono);background:var(--panel-2);color:var(--accent);padding:2px 6px;border-radius:5px;font-size:13.5px;border:1px solid var(--line)}
+  .box{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:18px;margin:16px 0}
+  table.ruffini{border-collapse:collapse;font-family:var(--mono);font-size:15px;margin:14px 0}
+  table.ruffini td{border:1px solid var(--line);padding:10px 16px;text-align:center;min-width:54px;font-variant-numeric:tabular-nums}
+  table.ruffini .rlabel{color:var(--accent-2);font-weight:600;background:var(--panel)}
+  table.ruffini .prod{color:var(--muted)}
+  table.ruffini .sum{color:var(--accent);font-weight:600}
+  table.ruffini .rem{color:var(--danger);font-weight:600}
+  table.ruffini .divline td{border-top:2px solid var(--accent)}
+  @media print {
+    body{background:#fff;color:#0f172a;padding:0}
+    .noprint-bar{display:none!important}
+    .doc{background:#fff;border:none;padding:12px;max-width:100%}
+    .box{background:#f8fafc;border-color:#cbd5e1}
+    h2{color:#047857;border-color:#cbd5e1}
+    h3{color:#0369a1}
+    code{background:#f1f5f9;color:#047857;border-color:#cbd5e1}
+    table.ruffini td{border-color:#cbd5e1}
+    table.ruffini .rlabel{background:#f8fafc;color:#0369a1}
+    table.ruffini .sum{color:#047857}
+    table.ruffini .rem{color:#dc2626}
+  }
+</style>
+</head>
+<body>
+<div class="noprint-bar">
+  <div><strong>Guide de la Règle de Ruffini — Imprimer ou Enregistrer en PDF</strong></div>
+  <div class="actions">
+    <a class="btn sec" href="/">Retour à l'application</a>
+    <button class="btn" type="button" onclick="window.print()">Imprimer / Enregistrer PDF</button>
+  </div>
+</div>
+<div class="doc">
+  <header>
+    <div class="logo">Ruffini Lab</div>
+    <h1>Guide Académique : Règle de Ruffini & Théorèmes Polynomiaux</h1>
+    <div class="subtitle">Division Synthétique, Théorème du Reste, Théorème du Facteur et Racines Rationnelles</div>
+  </header>
+  <section>
+    <h2>1. La Règle de Ruffini</h2>
+    <p>La règle de Ruffini est une méthode rapide pour diviser un polynôme <i>P(x)</i> par un binôme linéaire <code>(x − r)</code>.</p>
+    <div class="box">
+      <strong>Identité Fondamentale de la Division :</strong><br />
+      <code>P(x) = (x − r) · Q(x) + R</code>
+      <p style="margin-top:10px;margin-bottom:0">Où <i>P(x)</i> est le dividende, <i>(x − r)</i> le diviseur, <i>Q(x)</i> le quotient et <i>R</i> le reste constant.</p>
+    </div>
+  </section>
+  <section>
+    <h2>2. Exemple Résolu</h2>
+    <p>Diviser <code>P(x) = 2x³ − 4x² + 3x − 5</code> par <code>(x − 2)</code> (racine <code>r = 2</code>).</p>
+    <div class="box">
+      <table class="ruffini">
+        <tr><td class="rlabel">2</td><td>2</td><td>−4</td><td>3</td><td>−5</td></tr>
+        <tr><td class="rlabel"></td><td></td><td class="prod">4</td><td class="prod">0</td><td class="prod">6</td></tr>
+        <tr class="divline"><td class="rlabel"></td><td class="sum">2</td><td class="sum">0</td><td class="sum">3</td><td class="rem">1</td></tr>
+      </table>
+      <p style="margin-bottom:0"><strong>Résultats : Quotient <code>Q(x) = 2x² + 3</code>, Reste <code>R = 1</code>.</strong></p>
+    </div>
+  </section>
+  <section>
+    <h2>3. Théorèmes Fondamentaux</h2>
+    <h3>Théorème du Reste</h3>
+    <p>Évaluer <i>P(a)</i> donne directement le reste exact <i>R</i> lors de la division par <i>(x − a)</i> : <code>R = P(a)</code>.</p>
+    <h3>Théorème du Facteur</h3>
+    <p>Un binôme <i>(x − a)</i> est un facteur de <i>P(x)</i> si et seulement si <i>P(a) = 0</i>.</p>
+  </section>
+  <section>
+    <h2>4. Théorème des Racines Rationnelles (p/q)</h2>
+    <p>Pour des coefficients entiers, toute racine rationnelle irréductible <code>x = p/q</code> vérifie que <code>p</code> divise le terme constant <code>a₀</code> et <code>q</code> divise le coefficient dominant <code>aₙ</code>.</p>
+  </section>
+</div>
+</body>
+</html>
