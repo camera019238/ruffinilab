@@ -10,12 +10,21 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig(() => {
   return {
+    publicDir: false,
     plugins: [
       react(),
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['favicon.svg', 'icon.svg', 'apple-touch-icon.png', 'guides/*.html'],
+        includeAssets: [
+          'favicon.svg',
+          'icon.svg',
+          'apple-touch-icon.png',
+          'pwa-192x192.png',
+          'pwa-512x512.png',
+          'pwa-maskable-512x512.png',
+          'guides/*.html',
+        ],
         manifest: {
           id: '/',
           name: 'RUFFINI://LAB v4 — Polynomial Division & Theorems',
@@ -84,20 +93,71 @@ export default defineConfig(() => {
           enabled: false,
         },
       }),
-      // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." (e.g. generate_image output) still resolve
-      // in production builds. Do not remove.
+      // Serves root static files in dev mode with proper headers
       {
-        name: 'copy-unbundled-src-assets',
+        name: 'serve-root-static',
+        configureServer(server) {
+          server.middlewares.use((req, res, next) => {
+            if (!req.url) return next();
+            const cleanUrl = req.url.split('?')[0];
+            if (cleanUrl === '/manifest.json') {
+              const file = path.resolve(__dirname, 'manifest.json');
+              if (fs.existsSync(file)) {
+                res.setHeader('Content-Type', 'application/manifest+json');
+                res.end(fs.readFileSync(file));
+                return;
+              }
+            }
+            next();
+          });
+        },
+      },
+      // Copies root static files into dist/ upon production build
+      {
+        name: 'copy-root-static-assets',
         apply: 'build',
         closeBundle(error?: Error): void {
           if (error) {
             return;
           }
           const distDir = path.resolve(__dirname, 'dist');
+          if (!fs.existsSync(distDir)) {
+            return;
+          }
+
+          const filesToCopy = [
+            '_headers',
+            '_redirects',
+            'robots.txt',
+            '404.html',
+            'manifest.json',
+            'favicon.svg',
+            'icon.svg',
+            'apple-touch-icon.png',
+            'pwa-192x192.png',
+            'pwa-512x512.png',
+            'pwa-maskable-512x512.png',
+          ];
+
+          for (const file of filesToCopy) {
+            const src = path.resolve(__dirname, file);
+            const dest = path.resolve(distDir, file);
+            if (fs.existsSync(src)) {
+              fs.copyFileSync(src, dest);
+            }
+          }
+
+          // Copy guides directory into dist/guides
+          const guidesSrc = path.resolve(__dirname, 'guides');
+          const guidesDest = path.resolve(distDir, 'guides');
+          if (fs.existsSync(guidesSrc)) {
+            fs.cpSync(guidesSrc, guidesDest, {recursive: true, force: true});
+          }
+
+          // Copies src/assets into dist/ if present
           const srcAssets = path.resolve(__dirname, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
-          if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
+          if (fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
         },
@@ -109,10 +169,7 @@ export default defineConfig(() => {
       },
     },
     server: {
-      // HMR is disabled in AI Studio via DISABLE_HMR env var.
-      // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',
-      // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
     },
   };
