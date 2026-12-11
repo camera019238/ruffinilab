@@ -1,28 +1,35 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {CheckCircle2, Plus, XCircle} from 'lucide-react';
 import {formatMsg, TranslationPack} from '../i18n/translations';
 import {
   addPolynomials,
+  bolzanoBisection,
   buildPolynomialFromRoots,
   composePolynomials,
   definiteIntegral,
   divisors,
   evalPoly,
   fmtNum,
+  hornerEvaluate,
+  hornerGeneralDivision,
   lagrangeInterpolation,
   mulPolynomials,
   parsePolynomialInput,
+  polynomialGcdLcm,
   polynomialLongDivision,
+  polynomialTaylorShift,
   polyToLatex,
   polyToText,
   R6,
   ruffiniStep,
+  squareFreeTest,
   subPolynomials,
   toFractionLatex,
   toFractionText,
   trimLeadingZeros,
 } from '../math/polynomial';
 import {TheoremSubTab} from '../types';
+import {VersionSpec} from '../versionConfig';
 import {MathDisplay} from './MathDisplay';
 import {RuffiniTable} from './RuffiniTable';
 
@@ -30,6 +37,7 @@ interface TheoremsViewProps {
   onSendToSolver: (expr: string) => void;
   onSendToPractice: (expr: string) => void;
   onNotify: (msg: string) => void;
+  versionSpec: VersionSpec;
   t: TranslationPack;
 }
 
@@ -62,9 +70,12 @@ export const TheoremsView: React.FC<TheoremsViewProps> = ({
   onSendToSolver,
   onSendToPractice,
   onNotify,
+  versionSpec,
   t,
 }) => {
-  const [subTab, setSubTab] = useState<TheoremSubTab>('remainder');
+  const [subTab, setSubTab] = useState<TheoremSubTab>(
+    versionSpec.theoremSubTabs[0] ?? 'remainder'
+  );
 
   // Remainder state
   const [remPoly, setRemPoly] = useState('2 -4 3 -5');
@@ -94,7 +105,30 @@ export const TheoremsView: React.FC<TheoremsViewProps> = ({
   // Lagrange state
   const [lagPointsRaw, setLagPointsRaw] = useState('0,1; 1,3; 2,9');
 
-  const subTabs: {id: TheoremSubTab; label: string}[] = [
+  // Horner state
+  const [horMode, setHorMode] = useState<'eval' | 'div'>('div');
+  const [horPoly, setHorPoly] = useState('2x^4 - 3x^3 + 5x^2 - 2x + 7');
+  const [horX, setHorX] = useState('3');
+  const [horDivisor, setHorDivisor] = useState('x^2 - 2x + 3');
+
+  // GCD / LCM & Square-Free state
+  const [gcdP, setGcdP] = useState('x^3 - 3x + 2');
+  const [gcdQ, setGcdQ] = useState('x^2 - 1');
+
+  // Taylor shift state
+  const [tayPoly, setTayPoly] = useState('x^3 - 6x^2 + 11x - 6');
+  const [tayCenter, setTayCenter] = useState('2');
+
+  // Bolzano / Bisection state
+  const [bolPoly, setBolPoly] = useState('x^3 - 2');
+  const [bolA, setBolA] = useState('1');
+  const [bolB, setBolB] = useState('2');
+
+  const allSubTabs: {id: TheoremSubTab; label: string}[] = [
+    {id: 'horner', label: t.sub_horner},
+    {id: 'gcd_lcm', label: t.sub_gcd_lcm},
+    {id: 'taylor', label: t.sub_taylor},
+    {id: 'bolzano', label: t.sub_bolzano},
     {id: 'remainder', label: t.sub_remainder},
     {id: 'factor', label: t.sub_factor},
     {id: 'rational', label: t.sub_rational},
@@ -103,6 +137,55 @@ export const TheoremsView: React.FC<TheoremsViewProps> = ({
     {id: 'operations', label: t.sub_operations},
     {id: 'lagrange', label: t.sub_lagrange},
   ];
+  const subTabs = allSubTabs.filter((item) => versionSpec.theoremSubTabs.includes(item.id));
+
+  useEffect(() => {
+    if (
+      versionSpec.theoremSubTabs.length > 0 &&
+      !versionSpec.theoremSubTabs.includes(subTab)
+    ) {
+      setSubTab(versionSpec.theoremSubTabs[0]);
+    }
+  }, [versionSpec, subTab]);
+
+  // Horner computations
+  const horPolyParsed = parsePolynomialInput(horPoly, true);
+  const horXVal = Number(horX.replace(',', '.'));
+  const horEvalValid = horPolyParsed.valid && Number.isFinite(horXVal);
+  const horEvalRes = horEvalValid ? hornerEvaluate(horPolyParsed.coefs, horXVal) : null;
+
+  const horDivParsed = parsePolynomialInput(horDivisor, true);
+  const horDivCoefs = trimLeadingZeros(horDivParsed.coefs);
+  const horDivValid =
+    horPolyParsed.valid &&
+    horDivParsed.valid &&
+    horDivCoefs.length >= 2 &&
+    Math.abs(horDivCoefs[0]) > 1e-9;
+  const horDivRes = horDivValid ? hornerGeneralDivision(horPolyParsed.coefs, horDivCoefs) : null;
+
+  // GCD / LCM computations
+  const gcdPParsed = parsePolynomialInput(gcdP, true);
+  const gcdQParsed = parsePolynomialInput(gcdQ, true);
+  const gcdValid =
+    gcdPParsed.valid &&
+    gcdQParsed.valid &&
+    trimLeadingZeros(gcdPParsed.coefs).some((c) => Math.abs(c) > 1e-9) &&
+    trimLeadingZeros(gcdQParsed.coefs).some((c) => Math.abs(c) > 1e-9);
+  const gcdRes = gcdValid ? polynomialGcdLcm(gcdPParsed.coefs, gcdQParsed.coefs) : null;
+  const sqFreeRes = gcdPParsed.valid && gcdPParsed.coefs.length >= 2 ? squareFreeTest(gcdPParsed.coefs) : null;
+
+  // Taylor shift computations
+  const tayParsed = parsePolynomialInput(tayPoly);
+  const tayAVal = Number(tayCenter.replace(',', '.'));
+  const tayValid = tayParsed.valid && Number.isFinite(tayAVal);
+  const tayRes = tayValid ? polynomialTaylorShift(tayParsed.coefs, tayAVal) : null;
+
+  // Bolzano computations
+  const bolParsed = parsePolynomialInput(bolPoly);
+  const bolAVal = Number(bolA.replace(',', '.'));
+  const bolBVal = Number(bolB.replace(',', '.'));
+  const bolValid = bolParsed.valid && Number.isFinite(bolAVal) && Number.isFinite(bolBVal) && Math.abs(bolAVal - bolBVal) > 1e-9;
+  const bolRes = bolValid ? bolzanoBisection(bolParsed.coefs, bolAVal, bolBVal) : null;
 
   // Remainder
   const remParsed = parsePolynomialInput(remPoly);
@@ -238,6 +321,673 @@ export const TheoremsView: React.FC<TheoremsViewProps> = ({
           );
         })}
       </div>
+
+      {subTab === 'horner' && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
+              <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{t.hor_title}</h2>
+              <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">{t.hor_hint}</p>
+
+              <div className="mt-4 inline-flex flex-wrap gap-1 p-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950">
+                <button
+                  type="button"
+                  onClick={() => setHorMode('div')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                    horMode === 'div'
+                      ? 'bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-400 shadow-sm'
+                      : 'text-slate-600 dark:text-slate-400'
+                  }`}
+                >
+                  {t.hor_mode_div}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setHorMode('eval')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                    horMode === 'eval'
+                      ? 'bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-400 shadow-sm'
+                      : 'text-slate-600 dark:text-slate-400'
+                  }`}
+                >
+                  {t.hor_mode_eval}
+                </button>
+              </div>
+
+              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mt-5 mb-2">
+                {horMode === 'div' ? t.ld_dividend : t.res_coef}
+              </label>
+              <input
+                type="text"
+                value={horPoly}
+                onChange={(e) => setHorPoly(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-4 py-3 font-mono text-sm text-slate-900 dark:text-slate-100"
+              />
+
+              {horMode === 'eval' ? (
+                <>
+                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mt-4 mb-2">
+                    {t.hor_xval}
+                  </label>
+                  <input
+                    type="text"
+                    value={horX}
+                    onChange={(e) => setHorX(e.target.value)}
+                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-4 py-3 font-mono text-sm text-slate-900 dark:text-slate-100"
+                  />
+                </>
+              ) : (
+                <>
+                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mt-4 mb-2">
+                    {t.ld_divisor}
+                  </label>
+                  <input
+                    type="text"
+                    value={horDivisor}
+                    onChange={(e) => setHorDivisor(e.target.value)}
+                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-4 py-3 font-mono text-sm text-slate-900 dark:text-slate-100"
+                  />
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {[
+                      {p: '2x^4 - 3x^3 + 5x^2 - 2x + 7', d: 'x^2 - 2x + 3'},
+                      {p: '6x^3 + 5x^2 - 2x + 1', d: '2x^2 + x - 1'},
+                      {p: 'x^4 - 3x^3 + 2x - 8', d: 'x^2 + x - 2'},
+                    ].map((ex, i) => (
+                      <button
+                        key={i}
+                        type="button"
+                        onClick={() => {
+                          setHorPoly(ex.p);
+                          setHorDivisor(ex.d);
+                        }}
+                        className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono text-xs text-slate-600 dark:text-slate-300 hover:border-emerald-500"
+                      >
+                        ({ex.p}) ÷ ({ex.d})
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+
+              {horPolyParsed.valid && (
+                <div className="mt-5 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onSendToSolver(polyToText(horPolyParsed.coefs))}
+                    className="px-4 py-2 rounded-xl bg-emerald-600 dark:bg-emerald-500 text-white dark:text-slate-950 text-xs font-semibold hover:bg-emerald-500 transition-colors"
+                  >
+                    {t.bld_send_solver}
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
+              {horMode === 'eval' ? (
+                !horEvalValid || !horEvalRes ? (
+                  <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-300">
+                    {t.m_bad_input}
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    <div>
+                      <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">
+                        {t.hor_nested_label}
+                      </div>
+                      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-4 py-3 overflow-x-auto">
+                        <MathDisplay latex={`P(x) = ${horEvalRes.nestedLatex}`} />
+                      </div>
+                    </div>
+
+                    <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 overflow-x-auto">
+                      <MathDisplay latex={`P(${fmtNum(horXVal)}) = ${fmtNum(horEvalRes.value)}`} />
+                    </div>
+
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      {formatMsg(t.hor_mult_saved, {m: horEvalRes.multiplications})}
+                    </p>
+
+                    <div>
+                      <div className="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">
+                        {t.hor_eval_steps}
+                      </div>
+                      <div className="space-y-1.5 max-h-60 overflow-y-auto pr-1">
+                        {horEvalRes.steps.map((st) => (
+                          <div
+                            key={st.index}
+                            className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-3 py-2 font-mono text-xs flex items-center justify-between gap-2"
+                          >
+                            <span className="text-slate-600 dark:text-slate-400">
+                              {st.prevAcc === null
+                                ? `b₀ = aₙ = ${fmtNum(st.coef)}`
+                                : `b${st.index} = (${fmtNum(st.prevAcc)})·(${fmtNum(horXVal)}) + (${fmtNum(st.coef)})`}
+                            </span>
+                            <span className="font-semibold text-emerald-700 dark:text-emerald-400">
+                              = {fmtNum(st.acc)}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )
+              ) : !horDivValid || !horDivRes ? (
+                <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-300">
+                  {t.m_bad_input}
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3.5 overflow-x-auto">
+                      <div className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
+                        {t.hor_quotient_zone}
+                      </div>
+                      <MathDisplay latex={`Q(x) = ${polyToLatex(horDivRes.quotient)}`} />
+                    </div>
+                    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3.5 overflow-x-auto">
+                      <div className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
+                        {t.hor_rem_zone}
+                      </div>
+                      <MathDisplay latex={`R(x) = ${polyToLatex(horDivRes.remainder)}`} />
+                    </div>
+                  </div>
+
+                  {horDivRes.isExact && (
+                    <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-xs font-semibold text-emerald-800 dark:text-emerald-300">
+                      {t.ld_exact}
+                    </div>
+                  )}
+
+                  <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-4 py-3 overflow-x-auto">
+                    <MathDisplay
+                      latex={`P(x) = (${polyToLatex(horDivRes.divisor)})(${polyToLatex(horDivRes.quotient)})${
+                        horDivRes.isExact ? '' : ` + (${polyToLatex(horDivRes.remainder)})`
+                      }`}
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {horMode === 'div' && horDivValid && horDivRes && horDivRes.qLen > 0 && (
+            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
+              <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                {t.hor_table_title}
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4">{t.hor_table_hint}</p>
+
+              <div className="overflow-x-auto pb-2">
+                <table className="border-collapse font-mono text-sm tabular-nums">
+                  <tbody>
+                    {/* Header row: d0 | dividend coefficients */}
+                    <tr className="border-b-2 border-slate-300 dark:border-slate-700">
+                      <td className="border border-slate-200 dark:border-slate-800 bg-sky-500/10 px-4 py-2.5 text-center font-bold text-sky-700 dark:text-sky-400 min-w-[64px]">
+                        {fmtNum(horDivRes.leadDivisor)}
+                      </td>
+                      {horDivRes.dividend.map((c, idx) => (
+                        <td
+                          key={`hd-${idx}`}
+                          className={`border border-slate-200 dark:border-slate-800 px-4 py-2.5 text-center font-semibold min-w-[64px] text-slate-900 dark:text-slate-100 ${
+                            idx === horDivRes.qLen ? 'border-l-2 border-l-amber-500' : ''
+                          }`}
+                        >
+                          {fmtNum(c)}
+                        </td>
+                      ))}
+                    </tr>
+
+                    {/* Distributed rows paired with negated divisor tail */}
+                    {Array.from({length: Math.max(horDivRes.negTail.length, horDivRes.distributedRows.length)}).map(
+                      (_, rowIdx) => (
+                        <tr key={`hr-${rowIdx}`}>
+                          <td className="border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800/70 px-4 py-2 text-center font-semibold text-rose-600 dark:text-rose-400">
+                            {rowIdx < horDivRes.negTail.length ? fmtNum(horDivRes.negTail[rowIdx]) : ''}
+                          </td>
+                          {horDivRes.dividend.map((_, colIdx) => {
+                            const val =
+                              rowIdx < horDivRes.distributedRows.length
+                                ? horDivRes.distributedRows[rowIdx][colIdx]
+                                : null;
+                            return (
+                              <td
+                                key={`hc-${rowIdx}-${colIdx}`}
+                                className={`border border-slate-200 dark:border-slate-800 px-4 py-2 text-center text-slate-600 dark:text-slate-300 ${
+                                  colIdx === horDivRes.qLen ? 'border-l-2 border-l-amber-500' : ''
+                                }`}
+                              >
+                                {val === null ? '' : fmtNum(val)}
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      )
+                    )}
+
+                    {/* Final row: Quotient (left) | Remainder (right) */}
+                    <tr className="border-t-2 border-emerald-500">
+                      <td className="border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-4 py-2.5 text-center text-xs text-slate-500">
+                        Q | R
+                      </td>
+                      {horDivRes.columnSums.map((sum, colIdx) => {
+                        const isQuotientCol = colIdx < horDivRes.qLen;
+                        const dispVal = isQuotientCol ? R6(sum / horDivRes.leadDivisor) : sum;
+                        return (
+                          <td
+                            key={`hs-${colIdx}`}
+                            className={`border border-slate-200 dark:border-slate-800 px-4 py-2.5 text-center font-bold ${
+                              colIdx === horDivRes.qLen ? 'border-l-2 border-l-amber-500' : ''
+                            } ${
+                              isQuotientCol
+                                ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                                : 'bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                            }`}
+                          >
+                            {fmtNum(dispVal)}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {subTab === 'gcd_lcm' && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4">
+              <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{t.gcd_title}</h2>
+              <p className="text-sm text-slate-500 dark:text-slate-400">{t.gcd_hint}</p>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+                  {t.op_p}
+                </label>
+                <input
+                  type="text"
+                  value={gcdP}
+                  onChange={(e) => setGcdP(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-4 py-3 font-mono text-sm text-slate-900 dark:text-slate-100"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+                  {t.op_q}
+                </label>
+                <input
+                  type="text"
+                  value={gcdQ}
+                  onChange={(e) => setGcdQ(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-4 py-3 font-mono text-sm text-slate-900 dark:text-slate-100"
+                />
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                {[
+                  {p: 'x^3 - 3x + 2', q: 'x^2 - 1'},
+                  {p: 'x^4 - 1', q: 'x^3 - x^2 + x - 1'},
+                  {p: 'x^2 - 4', q: 'x^2 - 9'},
+                ].map((ex, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => {
+                      setGcdP(ex.p);
+                      setGcdQ(ex.q);
+                    }}
+                    className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono text-xs text-slate-600 dark:text-slate-300 hover:border-emerald-500"
+                  >
+                    ({ex.p}) & ({ex.q})
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4">
+              {!gcdValid || !gcdRes ? (
+                <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-300">
+                  {t.m_bad_input}
+                </div>
+              ) : (
+                <>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-3.5 overflow-x-auto">
+                      <div className="text-xs font-medium text-emerald-700 dark:text-emerald-400 mb-1">
+                        {t.gcd_res}
+                      </div>
+                      <MathDisplay latex={polyToLatex(gcdRes.gcd)} />
+                    </div>
+                    <div className="rounded-xl border border-sky-500/30 bg-sky-500/5 p-3.5 overflow-x-auto">
+                      <div className="text-xs font-medium text-sky-700 dark:text-sky-400 mb-1">
+                        {t.gcd_lcm_res}
+                      </div>
+                      <MathDisplay latex={polyToLatex(gcdRes.lcm)} />
+                    </div>
+                  </div>
+
+                  <div
+                    className={`rounded-xl border px-4 py-2.5 text-xs font-semibold ${
+                      gcdRes.coprime
+                        ? 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-300'
+                        : 'border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300'
+                    }`}
+                  >
+                    {gcdRes.coprime ? t.gcd_coprime : t.gcd_not_coprime}
+                  </div>
+
+                  {gcdRes.steps.length > 0 && (
+                    <div>
+                      <div className="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">
+                        {t.gcd_steps}
+                      </div>
+                      <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                        {gcdRes.steps.map((st) => (
+                          <div
+                            key={st.step}
+                            className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-3.5 py-2.5 overflow-x-auto"
+                          >
+                            <MathDisplay
+                              latex={`(${polyToLatex(st.dividend)}) = (${polyToLatex(st.divisor)})(${polyToLatex(st.quotient)}) + (${polyToLatex(st.remainder)})`}
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {!gcdRes.coprime && gcdRes.gcd.length >= 2 && (
+                    <button
+                      type="button"
+                      onClick={() => onSendToSolver(polyToText(gcdRes.gcd))}
+                      className="px-4 py-2 rounded-xl bg-emerald-600 dark:bg-emerald-500 text-white dark:text-slate-950 text-xs font-semibold hover:bg-emerald-500 transition-colors"
+                    >
+                      {t.gcd_send}
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+
+          {sqFreeRes && versionSpec.solver.multipleRootDetector && (
+            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-3">
+              <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                {t.gcd_sqfree_title}
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{t.gcd_sqfree_hint}</p>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                <div
+                  className={`rounded-xl border p-4 overflow-x-auto ${
+                    sqFreeRes.hasRepeatedRoots
+                      ? 'border-amber-500/40 bg-amber-500/10'
+                      : 'border-emerald-500/40 bg-emerald-500/10'
+                  }`}
+                >
+                  <div className="text-xs font-semibold mb-1.5 text-slate-800 dark:text-slate-200">
+                    {sqFreeRes.hasRepeatedRoots ? t.gcd_has_repeated : t.gcd_no_repeated}
+                  </div>
+                  <MathDisplay latex={`\\gcd(P, P') = ${polyToLatex(sqFreeRes.gcdDeriv)}`} />
+                </div>
+                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4 overflow-x-auto">
+                  <div className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">
+                    {t.gcd_sqfree_part}
+                  </div>
+                  <MathDisplay latex={polyToLatex(sqFreeRes.squareFreePart)} />
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {subTab === 'taylor' && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4">
+              <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{t.tay_title}</h2>
+              <p className="text-sm text-slate-500 dark:text-slate-400">{t.tay_hint}</p>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+                  {t.res_coef}
+                </label>
+                <input
+                  type="text"
+                  value={tayPoly}
+                  onChange={(e) => setTayPoly(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-4 py-3 font-mono text-sm text-slate-900 dark:text-slate-100"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+                  {t.tay_center}
+                </label>
+                <input
+                  type="text"
+                  value={tayCenter}
+                  onChange={(e) => setTayCenter(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-4 py-3 font-mono text-sm text-slate-900 dark:text-slate-100"
+                />
+              </div>
+
+              {tayValid && (
+                <button
+                  type="button"
+                  onClick={() => onSendToSolver(polyToText(tayParsed.coefs))}
+                  className="px-4 py-2 rounded-xl bg-emerald-600 dark:bg-emerald-500 text-white dark:text-slate-950 text-xs font-semibold hover:bg-emerald-500 transition-colors"
+                >
+                  {t.bld_send_solver}
+                </button>
+              )}
+            </div>
+
+            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-3">
+              {!tayValid || !tayRes ? (
+                <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-300">
+                  {t.m_bad_input}
+                </div>
+              ) : (
+                <>
+                  <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4 overflow-x-auto">
+                    <div className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 mb-1.5">
+                      {t.tay_shifted}
+                    </div>
+                    <MathDisplay latex={`P(x) = ${tayRes.shiftedLatex}`} displayMode />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3.5 overflow-x-auto">
+                      <div className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
+                        {t.tay_linear}
+                      </div>
+                      <MathDisplay latex={`T_1(x) = ${tayRes.linearApproxLatex}`} />
+                    </div>
+                    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3.5 overflow-x-auto">
+                      <div className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
+                        {t.tay_quad}
+                      </div>
+                      <MathDisplay latex={`T_2(x) = ${tayRes.quadApproxLatex}`} />
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+
+          {tayValid && tayRes && (
+            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4">
+              <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                {t.tay_passes}
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {tayRes.passes.map((pass) => (
+                  <div
+                    key={pass.power}
+                    className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4 space-y-2.5"
+                  >
+                    <div className="flex items-center justify-between text-xs font-semibold">
+                      <span className="text-slate-600 dark:text-slate-300">
+                        {formatMsg(t.tay_pass_label, {k: pass.power})}
+                      </span>
+                      <span className="font-mono text-emerald-700 dark:text-emerald-400">
+                        c{pass.power} = {fmtNum(pass.remainder)}
+                      </span>
+                    </div>
+                    <RuffiniTable
+                      r={tayRes.center}
+                      coefs={pass.coefs}
+                      products={pass.products}
+                      sums={pass.sums}
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {subTab === 'bolzano' && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4">
+            <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{t.bol_title}</h2>
+            <p className="text-sm text-slate-500 dark:text-slate-400">{t.bol_hint}</p>
+
+            <div>
+              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+                {t.res_coef}
+              </label>
+              <input
+                type="text"
+                value={bolPoly}
+                onChange={(e) => setBolPoly(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-4 py-3 font-mono text-sm text-slate-900 dark:text-slate-100"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+                  {t.bol_a}
+                </label>
+                <input
+                  type="text"
+                  value={bolA}
+                  onChange={(e) => setBolA(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-4 py-2.5 font-mono text-sm text-slate-900 dark:text-slate-100"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+                  {t.bol_b}
+                </label>
+                <input
+                  type="text"
+                  value={bolB}
+                  onChange={(e) => setBolB(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-4 py-2.5 font-mono text-sm text-slate-900 dark:text-slate-100"
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {[
+                {p: 'x^3 - 2', a: '1', b: '2'},
+                {p: 'x^2 - 3', a: '1', b: '2'},
+                {p: 'x^3 - 4x + 1', a: '0', b: '1'},
+              ].map((ex, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => {
+                    setBolPoly(ex.p);
+                    setBolA(ex.a);
+                    setBolB(ex.b);
+                  }}
+                  className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono text-xs text-slate-600 dark:text-slate-300 hover:border-emerald-500"
+                >
+                  {ex.p} ∈ [{ex.a}, {ex.b}]
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4">
+            {!bolValid || !bolRes ? (
+              <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-300">
+                {t.m_bad_input}
+              </div>
+            ) : !bolRes.validBracket ? (
+              <div className="space-y-3">
+                <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-700 dark:text-rose-300">
+                  {t.bol_invalid}
+                </div>
+                <div className="font-mono text-xs text-slate-500">
+                  P({fmtNum(bolAVal)}) = {fmtNum(bolRes.fa)} · P({fmtNum(bolBVal)}) = {fmtNum(bolRes.fb)}
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-xs font-semibold text-emerald-800 dark:text-emerald-300">
+                  {formatMsg(t.bol_valid, {a: fmtNum(Math.min(bolAVal, bolBVal)), b: fmtNum(Math.max(bolAVal, bolBVal))})}
+                </div>
+
+                {bolRes.rootApprox !== null && (
+                  <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-4 py-3 flex items-center justify-between">
+                    <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                      {t.bol_root_approx}
+                    </span>
+                    <span className="font-mono text-base font-bold text-emerald-700 dark:text-emerald-400">
+                      x ≈ {bolRes.rootApprox}
+                    </span>
+                  </div>
+                )}
+
+                {bolRes.iterations.length > 0 && (
+                  <div className="overflow-x-auto max-h-72">
+                    <table className="w-full border-collapse font-mono text-xs tabular-nums">
+                      <thead>
+                        <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                          <th className="py-2 px-2 text-left">{t.bol_iter}</th>
+                          <th className="py-2 px-2 text-right">a</th>
+                          <th className="py-2 px-2 text-right">b</th>
+                          <th className="py-2 px-2 text-right">{t.bol_mid}</th>
+                          <th className="py-2 px-2 text-right">P(m)</th>
+                          <th className="py-2 px-2 text-right">{t.bol_width}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {bolRes.iterations.map((row) => (
+                          <tr
+                            key={row.iter}
+                            className="border-b border-slate-100 dark:border-slate-800/60 text-slate-700 dark:text-slate-300"
+                          >
+                            <td className="py-1.5 px-2 font-semibold">{row.iter}</td>
+                            <td className="py-1.5 px-2 text-right">{row.a}</td>
+                            <td className="py-1.5 px-2 text-right">{row.b}</td>
+                            <td className="py-1.5 px-2 text-right font-semibold text-emerald-700 dark:text-emerald-400">
+                              {row.mid}
+                            </td>
+                            <td className="py-1.5 px-2 text-right">{row.fmid}</td>
+                            <td className="py-1.5 px-2 text-right text-slate-400">{row.width}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {subTab === 'remainder' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -733,27 +1483,29 @@ export const TheoremsView: React.FC<TheoremsViewProps> = ({
               className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-4 py-3 font-mono text-sm text-slate-900 dark:text-slate-100"
             />
 
-            <div className="mt-4">
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">
-                {t.op_bounds}
-              </label>
-              <div className="grid grid-cols-2 gap-3">
-                <input
-                  type="text"
-                  aria-label="a"
-                  value={opA}
-                  onChange={(e) => setOpA(e.target.value)}
-                  className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-4 py-2.5 font-mono text-sm text-slate-900 dark:text-slate-100"
-                />
-                <input
-                  type="text"
-                  aria-label="b"
-                  value={opB}
-                  onChange={(e) => setOpB(e.target.value)}
-                  className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-4 py-2.5 font-mono text-sm text-slate-900 dark:text-slate-100"
-                />
+            {versionSpec.solver.calculusCard && (
+              <div className="mt-4">
+                <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">
+                  {t.op_bounds}
+                </label>
+                <div className="grid grid-cols-2 gap-3">
+                  <input
+                    type="text"
+                    aria-label="a"
+                    value={opA}
+                    onChange={(e) => setOpA(e.target.value)}
+                    className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-4 py-2.5 font-mono text-sm text-slate-900 dark:text-slate-100"
+                  />
+                  <input
+                    type="text"
+                    aria-label="b"
+                    value={opB}
+                    onChange={(e) => setOpB(e.target.value)}
+                    className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-4 py-2.5 font-mono text-sm text-slate-900 dark:text-slate-100"
+                  />
+                </div>
               </div>
-            </div>
+            )}
 
             {opValid && (
               <div className="mt-5 flex flex-wrap gap-2">
@@ -805,7 +1557,7 @@ export const TheoremsView: React.FC<TheoremsViewProps> = ({
                   </div>
                 )}
 
-                {opDefInt !== null && (
+                {versionSpec.solver.calculusCard && opDefInt !== null && (
                   <div className="rounded-xl border border-sky-500/30 bg-sky-500/10 p-3.5 overflow-x-auto">
                     <div className="text-xs font-medium text-sky-800 dark:text-sky-300 mb-1">
                       {t.op_def_int}

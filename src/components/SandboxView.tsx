@@ -11,6 +11,7 @@ import {
   ruffiniStep,
 } from '../math/polynomial';
 import {Difficulty} from '../types';
+import {VersionSpec} from '../versionConfig';
 import {MathDisplay} from './MathDisplay';
 
 interface SandboxViewProps {
@@ -21,6 +22,7 @@ interface SandboxViewProps {
   onAddScore: (pts: number) => void;
   onBreakStreak: () => void;
   onSavePractice: (coefs: number[], poly: string, r: number, remainder: number) => void;
+  versionSpec: VersionSpec;
   t: TranslationPack;
 }
 
@@ -89,6 +91,7 @@ export const SandboxView: React.FC<SandboxViewProps> = ({
   onAddScore,
   onBreakStreak,
   onSavePractice,
+  versionSpec,
   t,
 }) => {
   const [mode, setMode] = useState<'table' | 'missing'>('table');
@@ -303,12 +306,24 @@ export const SandboxView: React.FC<SandboxViewProps> = ({
     }
   };
 
-  const difficulties: {id: Difficulty; label: string}[] = [
+  const allDifficulties: {id: Difficulty; label: string}[] = [
     {id: 'easy', label: t.diff_easy},
     {id: 'medium', label: t.diff_medium},
     {id: 'hard', label: t.diff_hard},
     {id: 'genius', label: t.diff_genius},
   ];
+  const difficulties = allDifficulties.filter((d) =>
+    versionSpec.sandbox.difficulties.includes(d.id)
+  );
+
+  useEffect(() => {
+    if (!versionSpec.sandbox.difficulties.includes(difficulty)) {
+      setDifficulty(versionSpec.sandbox.difficulties[0] ?? 'easy');
+    }
+    if (!versionSpec.sandbox.missingParamMode && mode === 'missing') {
+      setMode('table');
+    }
+  }, [versionSpec, difficulty, mode]);
 
   const getRefIndex = (kind: 'sum' | 'prod', col: number) => {
     if (kind === 'sum' && col === 0) return 0;
@@ -322,30 +337,32 @@ export const SandboxView: React.FC<SandboxViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Mode Switcher */}
-      <div className="inline-flex flex-wrap gap-1 p-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900">
-        <button
-          type="button"
-          onClick={() => setMode('table')}
-          className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors ${
-            mode === 'table'
-              ? 'bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-400 shadow-sm'
-              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
-          }`}
-        >
-          {t.sb_mode_table}
-        </button>
-        <button
-          type="button"
-          onClick={() => setMode('missing')}
-          className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors ${
-            mode === 'missing'
-              ? 'bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-400 shadow-sm'
-              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
-          }`}
-        >
-          {t.sb_mode_missing}
-        </button>
-      </div>
+      {versionSpec.sandbox.missingParamMode && (
+        <div className="inline-flex flex-wrap gap-1 p-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900">
+          <button
+            type="button"
+            onClick={() => setMode('table')}
+            className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors ${
+              mode === 'table'
+                ? 'bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-400 shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+            }`}
+          >
+            {t.sb_mode_table}
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode('missing')}
+            className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors ${
+              mode === 'missing'
+                ? 'bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-400 shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+            }`}
+          >
+            {t.sb_mode_missing}
+          </button>
+        </div>
+      )}
 
       {mode === 'table' ? (
         <>

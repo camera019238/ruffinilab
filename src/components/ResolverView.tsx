@@ -28,6 +28,7 @@ import {
   toFractionText,
 } from '../math/polynomial';
 import {ThemeMode} from '../types';
+import {VersionSpec} from '../versionConfig';
 import {MathDisplay} from './MathDisplay';
 import {PolynomialGraph} from './PolynomialGraph';
 import {RuffiniTable} from './RuffiniTable';
@@ -38,6 +39,7 @@ interface ResolverViewProps {
   onSaveHistory: (coefs: number[], poly: string, factor: string) => void;
   onNotify: (msg: string) => void;
   theme: ThemeMode;
+  versionSpec: VersionSpec;
   t: TranslationPack;
 }
 
@@ -55,6 +57,7 @@ export const ResolverView: React.FC<ResolverViewProps> = ({
   onSaveHistory,
   onNotify,
   theme,
+  versionSpec,
   t,
 }) => {
   const [solvedCoefs, setSolvedCoefs] = useState<number[]>([1, -6, 11, -6]);
@@ -315,44 +318,48 @@ export const ResolverView: React.FC<ResolverViewProps> = ({
               >
                 {t.res_solve}
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  executeSolve(inputValue, false);
-                  copyText(window.location.href, 'share', t.m_sharecopied);
-                }}
-                className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-emerald-500 transition-colors"
-              >
-                <Share2 className="w-3.5 h-3.5" />
-                {t.res_share}
-              </button>
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-emerald-500 transition-colors"
-              >
-                <Printer className="w-3.5 h-3.5" />
-                {t.res_print}
-              </button>
-              <button
-                type="button"
-                onClick={handleExportMarkdown}
-                className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-emerald-500 transition-colors"
-              >
-                <FileText className="w-3.5 h-3.5" />
-                {copiedId === 'md' ? t.m_copied : t.res_markdown}
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  analysis &&
-                  copyText(`P(x) = ${polyToLatex(analysis.coefs)} = ${analysis.factorizationLatex}`, 'latex')
-                }
-                className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-emerald-500 transition-colors"
-              >
-                <Code2 className="w-3.5 h-3.5" />
-                {copiedId === 'latex' ? t.m_copied : t.res_copy_latex}
-              </button>
+              {versionSpec.solver.exports && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      executeSolve(inputValue, false);
+                      copyText(window.location.href, 'share', t.m_sharecopied);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-emerald-500 transition-colors"
+                  >
+                    <Share2 className="w-3.5 h-3.5" />
+                    {t.res_share}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-emerald-500 transition-colors"
+                  >
+                    <Printer className="w-3.5 h-3.5" />
+                    {t.res_print}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleExportMarkdown}
+                    className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-emerald-500 transition-colors"
+                  >
+                    <FileText className="w-3.5 h-3.5" />
+                    {copiedId === 'md' ? t.m_copied : t.res_markdown}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      analysis &&
+                      copyText(`P(x) = ${polyToLatex(analysis.coefs)} = ${analysis.factorizationLatex}`, 'latex')
+                    }
+                    className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-emerald-500 transition-colors"
+                  >
+                    <Code2 className="w-3.5 h-3.5" />
+                    {copiedId === 'latex' ? t.m_copied : t.res_copy_latex}
+                  </button>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -365,14 +372,16 @@ export const ResolverView: React.FC<ResolverViewProps> = ({
                 <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{t.res_results}</h2>
                 <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">{t.res_results_hint}</p>
               </div>
-              <button
-                type="button"
-                onClick={handleSpeak}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-emerald-500 transition-colors whitespace-nowrap shrink-0"
-              >
-                <Volume2 className="w-3.5 h-3.5" />
-                {t.res_speak}
-              </button>
+              {versionSpec.solver.exports && (
+                <button
+                  type="button"
+                  onClick={handleSpeak}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-emerald-500 transition-colors whitespace-nowrap shrink-0"
+                >
+                  <Volume2 className="w-3.5 h-3.5" />
+                  {t.res_speak}
+                </button>
+              )}
             </div>
 
             {analysis ? (
@@ -397,37 +406,41 @@ export const ResolverView: React.FC<ResolverViewProps> = ({
                   )}
                 </div>
 
-                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <span className="font-semibold text-slate-700 dark:text-slate-300">{t.r_irrational}:</span>
-                  {realIrrGrouped.length > 0 ? (
-                    <span className="font-mono text-amber-700 dark:text-amber-300 space-x-3">
-                      {realIrrGrouped.map((g, i) => (
-                        <span key={i}>
-                          {fmtNum(g.v)}
-                          {g.m > 1 ? ` (×${g.m})` : ''}
-                        </span>
-                      ))}
-                    </span>
-                  ) : (
-                    <span className="text-slate-500 dark:text-slate-400">{t.r_none}</span>
-                  )}
-                </div>
+                {versionSpec.solver.irrationalRoots && (
+                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                    <span className="font-semibold text-slate-700 dark:text-slate-300">{t.r_irrational}:</span>
+                    {realIrrGrouped.length > 0 ? (
+                      <span className="font-mono text-amber-700 dark:text-amber-300 space-x-3">
+                        {realIrrGrouped.map((g, i) => (
+                          <span key={i}>
+                            {fmtNum(g.v)}
+                            {g.m > 1 ? ` (×${g.m})` : ''}
+                          </span>
+                        ))}
+                      </span>
+                    ) : (
+                      <span className="text-slate-500 dark:text-slate-400">{t.r_none}</span>
+                    )}
+                  </div>
+                )}
 
-                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <span className="font-semibold text-slate-700 dark:text-slate-300">{t.r_complex}:</span>
-                  {complexGrouped.length > 0 ? (
-                    <span className="font-mono text-sky-700 dark:text-sky-400 space-x-3">
-                      {complexGrouped.map((g, i) => (
-                        <span key={i}>
-                          {fmtNum(g.re)} {g.im >= 0 ? '+' : '−'} {fmtNum(Math.abs(g.im))}i
-                          {g.m > 1 ? ` (×${g.m})` : ''}
-                        </span>
-                      ))}
-                    </span>
-                  ) : (
-                    <span className="text-slate-500 dark:text-slate-400">{t.r_none}</span>
-                  )}
-                </div>
+                {versionSpec.solver.complexRoots && (
+                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                    <span className="font-semibold text-slate-700 dark:text-slate-300">{t.r_complex}:</span>
+                    {complexGrouped.length > 0 ? (
+                      <span className="font-mono text-sky-700 dark:text-sky-400 space-x-3">
+                        {complexGrouped.map((g, i) => (
+                          <span key={i}>
+                            {fmtNum(g.re)} {g.im >= 0 ? '+' : '−'} {fmtNum(Math.abs(g.im))}i
+                            {g.m > 1 ? ` (×${g.m})` : ''}
+                          </span>
+                        ))}
+                      </span>
+                    ) : (
+                      <span className="text-slate-500 dark:text-slate-400">{t.r_none}</span>
+                    )}
+                  </div>
+                )}
 
                 <div>
                   <div className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">
@@ -651,103 +664,113 @@ export const ResolverView: React.FC<ResolverViewProps> = ({
           showTangentLabel={t.graph_show_tangent}
           exportPngLabel={t.graph_export_png}
           tangentX={evalXValid ? parsedEvalX : 1}
+          allowCalculusGraph={versionSpec.solver.tangentPlot}
         />
       </div>
 
       {/* Bottom: Calculus, Root Bounds, Descartes, Vieta & Tangent Inspector */}
-      {analysis && (
+      {analysis && (versionSpec.solver.algebraicBoundsCard || versionSpec.solver.calculusCard) && (
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
           <div className="mb-5">
             <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">{t.calc_title}</h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{t.calc_hint}</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4">
-              <div className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">
-                {t.calc_d1}
+          {versionSpec.solver.calculusCard && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4">
+                <div className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">
+                  {t.calc_d1}
+                </div>
+                <div className="text-sm text-slate-900 dark:text-slate-100 overflow-x-auto">
+                  <MathDisplay latex={`P'(x) = ${polyToLatex(analysis.firstDerivative)}`} />
+                </div>
               </div>
-              <div className="text-sm text-slate-900 dark:text-slate-100 overflow-x-auto">
-                <MathDisplay latex={`P'(x) = ${polyToLatex(analysis.firstDerivative)}`} />
+
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4">
+                <div className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">
+                  {t.calc_d2}
+                </div>
+                <div className="text-sm text-slate-900 dark:text-slate-100 overflow-x-auto">
+                  <MathDisplay latex={`P''(x) = ${polyToLatex(analysis.secondDerivative)}`} />
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4">
+                <div className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">
+                  {t.calc_int}
+                </div>
+                <div className="text-sm text-slate-900 dark:text-slate-100 overflow-x-auto">
+                  <MathDisplay latex={`${polyToLatex(analysis.integralCoefs)} + C`} />
+                </div>
               </div>
             </div>
+          )}
 
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4">
-              <div className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">
-                {t.calc_d2}
+          {versionSpec.solver.algebraicBoundsCard && (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4 space-y-1">
+                <div className="font-semibold text-slate-700 dark:text-slate-300">{t.calc_vieta}</div>
+                <div className="font-mono text-slate-600 dark:text-slate-400 tabular-nums">
+                  {t.calc_vieta_sum}: <strong className="text-slate-900 dark:text-slate-100">{fmtNum(analysis.vieta.sumOfRoots)}</strong>
+                </div>
+                <div className="font-mono text-slate-600 dark:text-slate-400 tabular-nums">
+                  {t.calc_vieta_prod}: <strong className="text-slate-900 dark:text-slate-100">{fmtNum(analysis.vieta.productOfRoots)}</strong>
+                </div>
               </div>
-              <div className="text-sm text-slate-900 dark:text-slate-100 overflow-x-auto">
-                <MathDisplay latex={`P''(x) = ${polyToLatex(analysis.secondDerivative)}`} />
-              </div>
-            </div>
 
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4">
-              <div className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">
-                {t.calc_int}
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4 space-y-1">
+                <div className="font-semibold text-slate-700 dark:text-slate-300">{t.calc_descartes}</div>
+                <div className="font-mono text-slate-600 dark:text-slate-400">
+                  {t.calc_descartes_pos}: <strong className="text-emerald-600 dark:text-emerald-400">{analysis.descartes.posPossible.join(' / ')}</strong>
+                </div>
+                <div className="font-mono text-slate-600 dark:text-slate-400">
+                  {t.calc_descartes_neg}: <strong className="text-sky-600 dark:text-sky-400">{analysis.descartes.negPossible.join(' / ')}</strong>
+                </div>
               </div>
-              <div className="text-sm text-slate-900 dark:text-slate-100 overflow-x-auto">
-                <MathDisplay latex={`${polyToLatex(analysis.integralCoefs)} + C`} />
-              </div>
-            </div>
-          </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-4 text-xs">
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4 space-y-1">
-              <div className="font-semibold text-slate-700 dark:text-slate-300">{t.calc_vieta}</div>
-              <div className="font-mono text-slate-600 dark:text-slate-400 tabular-nums">
-                {t.calc_vieta_sum}: <strong className="text-slate-900 dark:text-slate-100">{fmtNum(analysis.vieta.sumOfRoots)}</strong>
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4 space-y-1">
+                <div className="font-semibold text-slate-700 dark:text-slate-300">{t.calc_cauchy}</div>
+                <div className="font-mono text-slate-600 dark:text-slate-400 tabular-nums">
+                  |x| ≤ <strong className="text-slate-900 dark:text-slate-100">{fmtNum(analysis.cauchyBound)}</strong>
+                </div>
+                <div className="text-slate-600 dark:text-slate-400 pt-1">
+                  {t.calc_parity}: <strong className="text-slate-900 dark:text-slate-100">{parityLabel}</strong>
+                </div>
               </div>
-              <div className="font-mono text-slate-600 dark:text-slate-400 tabular-nums">
-                {t.calc_vieta_prod}: <strong className="text-slate-900 dark:text-slate-100">{fmtNum(analysis.vieta.productOfRoots)}</strong>
-              </div>
-            </div>
 
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4 space-y-1">
-              <div className="font-semibold text-slate-700 dark:text-slate-300">{t.calc_descartes}</div>
-              <div className="font-mono text-slate-600 dark:text-slate-400">
-                {t.calc_descartes_pos}: <strong className="text-emerald-600 dark:text-emerald-400">{analysis.descartes.posPossible.join(' / ')}</strong>
-              </div>
-              <div className="font-mono text-slate-600 dark:text-slate-400">
-                {t.calc_descartes_neg}: <strong className="text-sky-600 dark:text-sky-400">{analysis.descartes.negPossible.join(' / ')}</strong>
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4 space-y-1">
-              <div className="font-semibold text-slate-700 dark:text-slate-300">{t.calc_cauchy}</div>
-              <div className="font-mono text-slate-600 dark:text-slate-400 tabular-nums">
-                |x| ≤ <strong className="text-slate-900 dark:text-slate-100">{fmtNum(analysis.cauchyBound)}</strong>
-              </div>
-              <div className="text-slate-600 dark:text-slate-400 pt-1">
-                {t.calc_parity}: <strong className="text-slate-900 dark:text-slate-100">{parityLabel}</strong>
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4 space-y-2">
-              <label htmlFor="eval-x0" className="block font-semibold text-slate-700 dark:text-slate-300">
-                {t.calc_eval_label}
-              </label>
-              <div className="flex items-center gap-2">
-                <input
-                  id="eval-x0"
-                  type="text"
-                  value={evalXInput}
-                  onChange={(e) => setEvalXInput(e.target.value)}
-                  className="w-20 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 font-mono text-xs text-slate-900 dark:text-slate-100"
-                />
-                {evalXValid && (
-                  <span className="font-mono text-slate-700 dark:text-slate-200 tabular-nums">
-                    P = <strong>{fmtNum(evalYVal)}</strong> · P' = <strong>{fmtNum(evalSlopeVal)}</strong>
-                  </span>
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4 space-y-2">
+                <label htmlFor="eval-x0" className="block font-semibold text-slate-700 dark:text-slate-300">
+                  {t.calc_eval_label}
+                </label>
+                <div className="flex items-center gap-2">
+                  <input
+                    id="eval-x0"
+                    type="text"
+                    value={evalXInput}
+                    onChange={(e) => setEvalXInput(e.target.value)}
+                    className="w-20 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 font-mono text-xs text-slate-900 dark:text-slate-100"
+                  />
+                  {evalXValid && (
+                    <span className="font-mono text-slate-700 dark:text-slate-200 tabular-nums">
+                      P = <strong>{fmtNum(evalYVal)}</strong>
+                      {versionSpec.solver.calculusCard && (
+                        <>
+                          {' · '}P' = <strong>{fmtNum(evalSlopeVal)}</strong>
+                        </>
+                      )}
+                    </span>
+                  )}
+                </div>
+                {evalXValid && versionSpec.solver.calculusCard && (
+                  <div className="font-mono text-[11px] text-amber-700 dark:text-amber-300 tabular-nums">
+                    {t.calc_tangent_eq}: y = {fmtNum(evalSlopeVal)}x {tangentIntercept >= 0 ? '+' : '−'}{' '}
+                    {fmtNum(Math.abs(tangentIntercept))}
+                  </div>
                 )}
               </div>
-              {evalXValid && (
-                <div className="font-mono text-[11px] text-amber-700 dark:text-amber-300 tabular-nums">
-                  {t.calc_tangent_eq}: y = {fmtNum(evalSlopeVal)}x {tangentIntercept >= 0 ? '+' : '−'}{' '}
-                  {fmtNum(Math.abs(tangentIntercept))}
-                </div>
-              )}
             </div>
-          </div>
+          )}
         </div>
       )}
     </div>

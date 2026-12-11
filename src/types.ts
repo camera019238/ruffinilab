@@ -1,6 +1,12 @@
-export type TabId = 'resolver' | 'theorems' | 'sandbox' | 'quiz' | 'learn';
+export type AppVersion = 'basic' | 'v2' | 'v2+' | 'v3' | 'v3+' | 'v4' | 'v4+';
+
+export type TabId = 'resolver' | 'division' | 'theorems' | 'sandbox' | 'quiz' | 'learn';
 
 export type TheoremSubTab =
+  | 'horner'
+  | 'gcd_lcm'
+  | 'taylor'
+  | 'bolzano'
   | 'remainder'
   | 'factor'
   | 'rational'

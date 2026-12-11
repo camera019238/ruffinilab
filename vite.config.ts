@@ -28,8 +28,8 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: '/',
-          name: 'RUFFINI://LAB v4 — Polynomial Division & Theorems',
-          short_name: 'RUFFINI://LAB v4',
+          name: 'RUFFINI://LAB v4+ — Polynomial Division & Theorems',
+          short_name: 'RUFFINI://LAB v4+',
           description:
             "Learn, solve and practice Ruffini's rule, Remainder Theorem, Factor Theorem, and Rational Roots offline.",
           theme_color: '#0b0f17',

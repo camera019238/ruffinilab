@@ -26,6 +26,7 @@ interface PolynomialGraphProps {
   showTangentLabel: string;
   exportPngLabel: string;
   tangentX?: number;
+  allowCalculusGraph?: boolean;
 }
 
 function computeDefaultView(analysis: PolynomialAnalysis): ViewBox {
@@ -78,6 +79,7 @@ export const PolynomialGraph: React.FC<PolynomialGraphProps> = ({
   showTangentLabel,
   exportPngLabel,
   tangentX = 1,
+  allowCalculusGraph = true,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const viewRef = useRef<ViewBox | null>(null);
@@ -441,28 +443,32 @@ export const PolynomialGraph: React.FC<PolynomialGraphProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setShowDerivative((s) => !s)}
-            className={`px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-              showDerivative
-                ? 'bg-violet-600 text-white'
-                : 'border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
-            }`}
-          >
-            {showDerivLabel}
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowTangent((s) => !s)}
-            className={`px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-              showTangent
-                ? 'bg-amber-500 text-slate-950'
-                : 'border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
-            }`}
-          >
-            {showTangentLabel}
-          </button>
+          {allowCalculusGraph && (
+            <>
+              <button
+                type="button"
+                onClick={() => setShowDerivative((s) => !s)}
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                  showDerivative
+                    ? 'bg-violet-600 text-white'
+                    : 'border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+                }`}
+              >
+                {showDerivLabel}
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowTangent((s) => !s)}
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                  showTangent
+                    ? 'bg-amber-500 text-slate-950'
+                    : 'border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+                }`}
+              >
+                {showTangentLabel}
+              </button>
+            </>
+          )}
           <button
             type="button"
             onClick={handleExportPng}

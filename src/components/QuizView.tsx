@@ -8,15 +8,17 @@ import {
   polyToLatex,
   ruffiniStep,
 } from '../math/polynomial';
+import {QuizModeId, QuizQuestionKind, VersionSpec} from '../versionConfig';
 import {CifrasLetrasPromo} from './CifrasLetrasPromo';
 import {MathDisplay} from './MathDisplay';
 
 interface QuizViewProps {
   onNotify: (msg: string) => void;
+  versionSpec: VersionSpec;
   t: TranslationPack;
 }
 
-type QuizMode = 'blitz' | 'survival' | 'practice';
+type QuizMode = QuizModeId;
 
 interface QuizQuestion {
   kind: 'remainder' | 'factor' | 'deriv' | 'vieta' | 'missing';
@@ -42,12 +44,13 @@ function makeIntOptions(correct: number): {label: string; value: string}[] {
     .map((val) => ({label: String(val), value: String(val)}));
 }
 
-function generateQuestion(t: TranslationPack): QuizQuestion {
+function generateQuestion(t: TranslationPack, allowedKinds: QuizQuestionKind[]): QuizQuestion {
   const rnd = (a: number, b: number) => Math.floor(Math.random() * (b - a + 1)) + a;
-  const roll = Math.random();
+  const kinds = allowedKinds.length > 0 ? allowedKinds : (['remainder', 'factor'] as QuizQuestionKind[]);
+  const picked = kinds[Math.floor(Math.random() * kinds.length)];
 
-  // 1. Factor check (~20%)
-  if (roll < 0.2) {
+  // 1. Factor check
+  if (picked === 'factor') {
     const r = rnd(-4, 4) || 1;
     const root1 = Math.random() < 0.55 ? r : r + 1;
     const root2 = rnd(-3, 3);
@@ -66,8 +69,8 @@ function generateQuestion(t: TranslationPack): QuizQuestion {
     };
   }
 
-  // 2. Derivative P'(a) (~20%)
-  if (roll < 0.4) {
+  // 2. Derivative P'(a)
+  if (picked === 'deriv') {
     const coefs = [rnd(1, 2), rnd(-4, 4), rnd(-5, 5), rnd(-6, 6)];
     const a = rnd(-2, 2);
     const ans = Math.round(evalPoly(derivative(coefs), a));
@@ -81,8 +84,8 @@ function generateQuestion(t: TranslationPack): QuizQuestion {
     };
   }
 
-  // 3. Vieta sum of roots (~20%)
-  if (roll < 0.6) {
+  // 3. Vieta sum of roots
+  if (picked === 'vieta') {
     const lead = rnd(1, 3);
     const sumInt = rnd(-6, 6);
     const coefs = [lead, -lead * sumInt, rnd(-8, 8), rnd(-9, 9) || 2];
@@ -95,8 +98,8 @@ function generateQuestion(t: TranslationPack): QuizQuestion {
     };
   }
 
-  // 4. Missing parameter k for divisibility (~20%)
-  if (roll < 0.8) {
+  // 4. Missing parameter k for divisibility
+  if (picked === 'missing') {
     const r = rnd(-3, 3) || 1;
     const a = 1;
     const b = rnd(-4, 4);
@@ -129,8 +132,8 @@ function generateQuestion(t: TranslationPack): QuizQuestion {
   };
 }
 
-export const QuizView: React.FC<QuizViewProps> = ({onNotify, t}) => {
-  const [mode, setMode] = useState<QuizMode>('blitz');
+export const QuizView: React.FC<QuizViewProps> = ({onNotify, versionSpec, t}) => {
+  const [mode, setMode] = useState<QuizMode>(versionSpec.quiz.modes[0] ?? 'blitz');
   const [running, setRunning] = useState(false);
   const [timeLeft, setTimeLeft] = useState(60);
   const [lives, setLives] = useState(3);
@@ -141,6 +144,12 @@ export const QuizView: React.FC<QuizViewProps> = ({onNotify, t}) => {
   const [finishReason, setFinishReason] = useState<'time' | 'lives' | null>(null);
 
   const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!versionSpec.quiz.modes.includes(mode)) {
+      setMode(versionSpec.quiz.modes[0] ?? 'practice');
+    }
+  }, [versionSpec, mode]);
 
   useEffect(() => {
     return () => {
@@ -165,7 +174,7 @@ export const QuizView: React.FC<QuizViewProps> = ({onNotify, t}) => {
     setLives(3);
     setFinishReason(null);
     setRunning(true);
-    setQuestion(generateQuestion(t));
+    setQuestion(generateQuestion(t, versionSpec.quiz.kinds));
 
     if (mode === 'blitz') {
       timerRef.current = window.setInterval(() => {
@@ -193,7 +202,7 @@ export const QuizView: React.FC<QuizViewProps> = ({onNotify, t}) => {
         localStorage.setItem(QUIZ_BEST_KEY, String(nextScore));
       }
       onNotify(t.quiz_correct);
-      setQuestion(generateQuestion(t));
+      setQuestion(generateQuestion(t, versionSpec.quiz.kinds));
     } else {
       const ansLabel =
         question.kind === 'factor'
@@ -211,7 +220,7 @@ export const QuizView: React.FC<QuizViewProps> = ({onNotify, t}) => {
           return;
         }
       }
-      setQuestion(generateQuestion(t));
+      setQuestion(generateQuestion(t, versionSpec.quiz.kinds));
     }
   };
 
@@ -295,21 +304,23 @@ export const QuizView: React.FC<QuizViewProps> = ({onNotify, t}) => {
                   {id: 'survival', label: t.quiz_mode_survival},
                   {id: 'practice', label: t.quiz_mode_practice},
                 ] as const
-              ).map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  disabled={running}
-                  onClick={() => setMode(m.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors disabled:opacity-60 ${
-                    mode === m.id
-                      ? 'bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-400 shadow-sm'
-                      : 'text-slate-600 dark:text-slate-400'
-                  }`}
-                >
-                  {m.label}
-                </button>
-              ))}
+              )
+                .filter((m) => versionSpec.quiz.modes.includes(m.id))
+                .map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    disabled={running}
+                    onClick={() => setMode(m.id)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors disabled:opacity-60 ${
+                      mode === m.id
+                        ? 'bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-400 shadow-sm'
+                        : 'text-slate-600 dark:text-slate-400'
+                    }`}
+                  >
+                    {m.label}
+                  </button>
+                ))}
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5">

@@ -65,6 +65,7 @@ export interface PolynomialAnalysis {
 export interface LongDivisionStep {
   termCoef: number;
   termDeg: number;
+  workingDividend: number[];
   subtrahend: number[];
   remainderAfter: number[];
 }
@@ -73,6 +74,92 @@ export interface LongDivisionResult {
   quotient: number[];
   remainder: number[];
   steps: LongDivisionStep[];
+}
+
+export interface HornerEvalStep {
+  index: number;
+  coef: number;
+  prevAcc: number | null;
+  product: number | null;
+  acc: number;
+}
+
+export interface HornerEvalResult {
+  value: number;
+  nestedLatex: string;
+  steps: HornerEvalStep[];
+  multiplications: number;
+}
+
+export interface HornerDivisionResult {
+  dividend: number[];
+  divisor: number[];
+  leadDivisor: number;
+  negTail: number[];
+  qLen: number;
+  columnSums: number[];
+  distributedRows: (number | null)[][];
+  quotient: number[];
+  remainder: number[];
+  isExact: boolean;
+}
+
+export interface EuclideanStep {
+  step: number;
+  dividend: number[];
+  divisor: number[];
+  quotient: number[];
+  remainder: number[];
+}
+
+export interface GcdLcmResult {
+  gcd: number[];
+  lcm: number[];
+  steps: EuclideanStep[];
+  coprime: boolean;
+}
+
+export interface SquareFreeResult {
+  gcdDeriv: number[];
+  squareFreePart: number[];
+  hasRepeatedRoots: boolean;
+  steps: EuclideanStep[];
+}
+
+export interface TaylorShiftPass {
+  power: number;
+  coefs: number[];
+  products: (number | null)[];
+  sums: number[];
+  remainder: number;
+}
+
+export interface TaylorExpansionResult {
+  center: number;
+  coeffsAsc: number[];
+  passes: TaylorShiftPass[];
+  shiftedLatex: string;
+  linearApproxLatex: string;
+  quadApproxLatex: string;
+}
+
+export interface BisectionIteration {
+  iter: number;
+  a: number;
+  b: number;
+  mid: number;
+  fa: number;
+  fb: number;
+  fmid: number;
+  width: number;
+}
+
+export interface BisectionResult {
+  validBracket: boolean;
+  fa: number;
+  fb: number;
+  rootApprox: number | null;
+  iterations: BisectionIteration[];
 }
 
 export const R6 = (n: number): number => Math.round(n * 1e6) / 1e6;
@@ -364,6 +451,7 @@ export function polynomialLongDivision(dividendIn: number[], divisorIn: number[]
     quotient[i] = qCoef;
     if (Math.abs(qCoef) < 1e-9) continue;
 
+    const workingDividend = trimLeadingZeros(work.slice(i));
     const subtrahend = new Array(work.length).fill(0);
     for (let j = 0; j < divisor.length; j++) {
       subtrahend[i + j] = R6(qCoef * divisor[j]);
@@ -372,6 +460,7 @@ export function polynomialLongDivision(dividendIn: number[], divisorIn: number[]
     steps.push({
       termCoef: qCoef,
       termDeg: degDiff - i,
+      workingDividend,
       subtrahend: subtrahend.slice(i),
       remainderAfter: trimLeadingZeros(work.slice(i + 1)),
     });
@@ -381,6 +470,123 @@ export function polynomialLongDivision(dividendIn: number[], divisorIn: number[]
     quotient: trimLeadingZeros(quotient),
     remainder: trimLeadingZeros(work),
     steps,
+  };
+}
+
+export function hornerEvaluate(coefsIn: number[], x0: number): HornerEvalResult {
+  const coefs = trimLeadingZeros(coefsIn);
+  const steps: HornerEvalStep[] = [];
+  if (coefs.length === 0) {
+    return {value: 0, nestedLatex: '0', steps: [], multiplications: 0};
+  }
+
+  let acc = coefs[0];
+  steps.push({index: 0, coef: coefs[0], prevAcc: null, product: null, acc: R6(acc)});
+
+  for (let i = 1; i < coefs.length; i++) {
+    const prevAcc = R6(acc);
+    const product = R6(prevAcc * x0);
+    acc = R6(product + coefs[i]);
+    steps.push({index: i, coef: coefs[i], prevAcc, product, acc});
+  }
+
+  // Build nested algebraic form: ((a_n x + a_{n-1})x + a_{n-2})x + ... + a_0
+  let nestedLatex = toFractionLatex(coefs[0]);
+  for (let i = 1; i < coefs.length; i++) {
+    const c = coefs[i];
+    const op = c >= 0 ? `+ ${toFractionLatex(c)}` : `- ${toFractionLatex(Math.abs(c))}`;
+    if (i === 1) {
+      const lead = Math.abs(coefs[0] - 1) < 1e-9 ? '' : Math.abs(coefs[0] + 1) < 1e-9 ? '-' : toFractionLatex(coefs[0]);
+      nestedLatex = `${lead}x ${op}`;
+    } else {
+      nestedLatex = `(${nestedLatex})x ${op}`;
+    }
+  }
+
+  return {
+    value: R6(acc),
+    nestedLatex,
+    steps,
+    multiplications: Math.max(0, coefs.length - 1),
+  };
+}
+
+export function hornerGeneralDivision(dividendIn: number[], divisorIn: number[]): HornerDivisionResult {
+  const dividend = trimLeadingZeros(dividendIn);
+  const divisor = trimLeadingZeros(divisorIn);
+  const leadDivisor = divisor[0] || 1;
+  const negTail = divisor.slice(1).map((c) => R6(-c));
+
+  if (divisor.length === 0 || Math.abs(divisor[0]) < 1e-9 || dividend.length < divisor.length) {
+    return {
+      dividend,
+      divisor,
+      leadDivisor,
+      negTail,
+      qLen: 0,
+      columnSums: dividend.slice(),
+      distributedRows: [],
+      quotient: [0],
+      remainder: dividend,
+      isExact: dividend.every((c) => Math.abs(c) < 1e-8),
+    };
+  }
+
+  const n = dividend.length;
+  const m = divisor.length - 1; // degree of divisor
+  const qLen = n - m; // number of quotient terms
+  const distributedRows: (number | null)[][] = Array.from({length: qLen}, () =>
+    new Array(n).fill(null)
+  );
+  const columnSums: number[] = new Array(n).fill(0);
+  const rawQuotient: number[] = new Array(qLen).fill(0);
+
+  for (let col = 0; col < qLen; col++) {
+    let sum = dividend[col];
+    for (let r = 0; r < col; r++) {
+      const v = distributedRows[r][col];
+      if (v !== null) sum += v;
+    }
+    sum = R6(sum);
+    columnSums[col] = sum;
+    const qVal = R6(sum / leadDivisor);
+    rawQuotient[col] = qVal;
+
+    for (let k = 0; k < negTail.length; k++) {
+      const targetCol = col + 1 + k;
+      if (targetCol < n) {
+        distributedRows[col][targetCol] = R6(qVal * negTail[k]);
+      }
+    }
+  }
+
+  const rawRemainder: number[] = [];
+  for (let col = qLen; col < n; col++) {
+    let sum = dividend[col];
+    for (let r = 0; r < qLen; r++) {
+      const v = distributedRows[r][col];
+      if (v !== null) sum += v;
+    }
+    sum = R6(sum);
+    columnSums[col] = sum;
+    rawRemainder.push(sum);
+  }
+
+  const quotient = trimLeadingZeros(rawQuotient);
+  const remainder = rawRemainder.length > 0 ? trimLeadingZeros(rawRemainder) : [0];
+  const isExact = remainder.every((c) => Math.abs(c) < 1e-8);
+
+  return {
+    dividend,
+    divisor,
+    leadDivisor,
+    negTail,
+    qLen,
+    columnSums,
+    distributedRows,
+    quotient,
+    remainder,
+    isExact,
   };
 }
 
@@ -441,6 +647,186 @@ export function parityOfPolynomial(c: number[]): 'even' | 'odd' | 'neither' {
   if (hasEven && !hasOdd) return 'even';
   if (hasOdd && !hasEven) return 'odd';
   return 'neither';
+}
+
+export function makeMonic(cIn: number[]): number[] {
+  const c = trimLeadingZeros(cIn);
+  if (c.length === 0 || Math.abs(c[0]) < 1e-9) return [0];
+  const lead = c[0];
+  return c.map((v) => R6(v / lead));
+}
+
+export function polynomialGcdLcm(pIn: number[], qIn: number[]): GcdLcmResult {
+  let a = trimLeadingZeros(pIn);
+  let b = trimLeadingZeros(qIn);
+  const steps: EuclideanStep[] = [];
+
+  if (a.every((v) => Math.abs(v) < 1e-9) && b.every((v) => Math.abs(v) < 1e-9)) {
+    return {gcd: [0], lcm: [0], steps: [], coprime: false};
+  }
+  if (b.every((v) => Math.abs(v) < 1e-9)) {
+    const g = makeMonic(a);
+    return {gcd: g, lcm: [0], steps: [], coprime: g.length === 1};
+  }
+
+  let iter = 0;
+  while (!b.every((v) => Math.abs(v) < 1e-6) && iter++ < 20) {
+    const div = polynomialLongDivision(a, b);
+    const cleanRem = div.remainder.every((v) => Math.abs(v) < 1e-6) ? [0] : trimLeadingZeros(div.remainder);
+    steps.push({
+      step: iter,
+      dividend: a,
+      divisor: b,
+      quotient: div.quotient,
+      remainder: cleanRem,
+    });
+    a = b;
+    b = cleanRem;
+  }
+
+  const gcdPoly = makeMonic(a);
+  const prod = mulPolynomials(trimLeadingZeros(pIn), trimLeadingZeros(qIn));
+  const lcmRaw = gcdPoly.length === 1 ? prod : polynomialLongDivision(prod, gcdPoly).quotient;
+  const lcmPoly = makeMonic(lcmRaw);
+
+  return {
+    gcd: gcdPoly,
+    lcm: lcmPoly,
+    steps,
+    coprime: gcdPoly.length === 1,
+  };
+}
+
+export function squareFreeTest(pIn: number[]): SquareFreeResult {
+  const p = trimLeadingZeros(pIn);
+  const dp = derivative(p);
+  const res = polynomialGcdLcm(p, dp);
+  const sqFree =
+    res.gcd.length === 1
+      ? makeMonic(p)
+      : makeMonic(polynomialLongDivision(p, res.gcd).quotient);
+  return {
+    gcdDeriv: res.gcd,
+    squareFreePart: sqFree,
+    hasRepeatedRoots: res.gcd.length > 1,
+    steps: res.steps,
+  };
+}
+
+function formatShiftedBasisLatex(a: number, power: number): string {
+  if (power === 0) return '';
+  if (Math.abs(a) < 1e-9) return power === 1 ? 'x' : `x^{${power}}`;
+  const inner = a > 0 ? `(x - ${toFractionLatex(a)})` : `(x + ${toFractionLatex(Math.abs(a))})`;
+  return power === 1 ? inner : `${inner}^{${power}}`;
+}
+
+function formatShiftedPolyLatex(coeffsAsc: number[], a: number): string {
+  const parts: string[] = [];
+  for (let k = coeffsAsc.length - 1; k >= 0; k--) {
+    const ck = coeffsAsc[k];
+    if (Math.abs(ck) < 1e-8) continue;
+    const absCk = Math.abs(ck);
+    const basis = formatShiftedBasisLatex(a, k);
+    const mag = k > 0 && Math.abs(absCk - 1) < 1e-8 ? '' : toFractionLatex(absCk);
+    const term = `${mag}${basis}`;
+    if (parts.length === 0) {
+      parts.push(ck < 0 ? `-${term}` : term);
+    } else {
+      parts.push(ck < 0 ? ` - ${term}` : ` + ${term}`);
+    }
+  }
+  return parts.length ? parts.join('') : '0';
+}
+
+export function polynomialTaylorShift(coefsIn: number[], a: number): TaylorExpansionResult {
+  let work = trimLeadingZeros(coefsIn);
+  const coeffsAsc: number[] = [];
+  const passes: TaylorShiftPass[] = [];
+  let power = 0;
+
+  while (work.length > 1) {
+    const rf = ruffiniStep(work, a);
+    const rem = R6(rf.remainder);
+    coeffsAsc.push(rem);
+    passes.push({
+      power,
+      coefs: work.slice(),
+      products: rf.products,
+      sums: rf.sums.map(R6),
+      remainder: rem,
+    });
+    work = rf.quotient.map(R6);
+    power++;
+  }
+  if (work.length === 1) {
+    coeffsAsc.push(R6(work[0]));
+  }
+
+  return {
+    center: a,
+    coeffsAsc,
+    passes,
+    shiftedLatex: formatShiftedPolyLatex(coeffsAsc, a),
+    linearApproxLatex: formatShiftedPolyLatex(coeffsAsc.slice(0, 2), a),
+    quadApproxLatex: formatShiftedPolyLatex(coeffsAsc.slice(0, 3), a),
+  };
+}
+
+export function bolzanoBisection(
+  coefsIn: number[],
+  aIn: number,
+  bIn: number,
+  maxIter = 14
+): BisectionResult {
+  const coefs = trimLeadingZeros(coefsIn);
+  let a = Math.min(aIn, bIn);
+  let b = Math.max(aIn, bIn);
+  let fa = R6(evalPoly(coefs, a));
+  let fb = R6(evalPoly(coefs, b));
+
+  if (Math.abs(fa) < 1e-9) {
+    return {validBracket: true, fa, fb, rootApprox: R6(a), iterations: []};
+  }
+  if (Math.abs(fb) < 1e-9) {
+    return {validBracket: true, fa, fb, rootApprox: R6(b), iterations: []};
+  }
+  if (fa * fb > 0) {
+    return {validBracket: false, fa, fb, rootApprox: null, iterations: []};
+  }
+
+  const iterations: BisectionIteration[] = [];
+  let mid = (a + b) / 2;
+  for (let i = 1; i <= maxIter; i++) {
+    mid = (a + b) / 2;
+    const fmid = R6(evalPoly(coefs, mid));
+    const width = R6(b - a);
+    iterations.push({
+      iter: i,
+      a: R6(a),
+      b: R6(b),
+      mid: R6(mid),
+      fa: R6(fa),
+      fb: R6(fb),
+      fmid,
+      width,
+    });
+    if (Math.abs(fmid) < 1e-8) break;
+    if (fa * fmid < 0) {
+      b = mid;
+      fb = fmid;
+    } else {
+      a = mid;
+      fa = fmid;
+    }
+  }
+
+  return {
+    validBracket: true,
+    fa: R6(evalPoly(coefs, Math.min(aIn, bIn))),
+    fb: R6(evalPoly(coefs, Math.max(aIn, bIn))),
+    rootApprox: R6(mid),
+    iterations,
+  };
 }
 
 export function lagrangeInterpolation(points: {x: number; y: number}[]): number[] | null {

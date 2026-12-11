@@ -1,10 +1,12 @@
 import React from 'react';
 import {History} from 'lucide-react';
 import {TranslationPack} from '../i18n/translations';
-import {TabId} from '../types';
+import {AppVersion, TabId} from '../types';
+import {VERSION_CONFIGS} from '../versionConfig';
 
 interface TopBarProps {
   activeTab: TabId;
+  activeVersion: AppVersion;
   onSelectTab: (tab: TabId) => void;
   onOpenHistory: () => void;
   t: TranslationPack;
@@ -12,17 +14,21 @@ interface TopBarProps {
 
 export const TopBar: React.FC<TopBarProps> = ({
   activeTab,
+  activeVersion,
   onSelectTab,
   onOpenHistory,
   t,
 }) => {
-  const navItems: {id: TabId; label: string}[] = [
+  const allowedTabs = VERSION_CONFIGS[activeVersion].tabs;
+  const allNavItems: {id: TabId; label: string}[] = [
     {id: 'resolver', label: t.nav_solver},
+    {id: 'division', label: t.nav_division},
     {id: 'theorems', label: t.nav_theorems},
     {id: 'sandbox', label: t.nav_sandbox},
     {id: 'quiz', label: t.nav_quiz},
     {id: 'learn', label: t.nav_learn},
   ];
+  const navItems = allNavItems.filter((item) => allowedTabs.includes(item.id));
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md">
@@ -33,13 +39,13 @@ export const TopBar: React.FC<TopBarProps> = ({
             e.preventDefault();
             onSelectTab('resolver');
           }}
-          aria-label="RUFFINI://LAB v4"
+          aria-label={`RUFFINI://LAB ${activeVersion}`}
           className="text-lg font-bold tracking-tight whitespace-nowrap shrink-0 inline-flex items-center gap-1.5"
         >
           <span className="font-mono font-bold tracking-tight text-emerald-600 dark:text-emerald-400">RUFFINI://</span>
           <span className="font-bold text-slate-900 dark:text-slate-100">LAB</span>
           <span className="text-[11px] px-1.5 py-0.5 rounded font-mono font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-            v4
+            {activeVersion}
           </span>
         </a>
 

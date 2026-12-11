@@ -1,6 +1,7 @@
 import React, {useEffect, useState} from 'react';
-import {Download, ExternalLink, Moon, Sparkles, Sun, WifiOff} from 'lucide-react';
+import {Download, ExternalLink, Layers, Moon, Sparkles, Sun, WifiOff} from 'lucide-react';
 import {CifrasLetrasPromo} from './components/CifrasLetrasPromo';
+import {DivisionView} from './components/DivisionView';
 import {HistoryDrawer} from './components/HistoryDrawer';
 import {LearnView} from './components/LearnView';
 import {QuizView} from './components/QuizView';
@@ -8,15 +9,18 @@ import {ResolverView} from './components/ResolverView';
 import {SandboxView} from './components/SandboxView';
 import {TheoremsView} from './components/TheoremsView';
 import {TopBar} from './components/TopBar';
+import {VersionSelectorPanel} from './components/VersionSelectorPanel';
 import {useOnlineStatus} from './hooks/useOnlineStatus';
 import {usePWAInstall} from './hooks/usePWAInstall';
-import {LangCode, TRANSLATIONS} from './i18n/translations';
-import {HistoryEntry, TabId, ThemeMode} from './types';
+import {formatMsg, LangCode, TRANSLATIONS} from './i18n/translations';
+import {AppVersion, HistoryEntry, TabId, ThemeMode} from './types';
+import {APP_VERSIONS, isValidAppVersion, VERSION_CONFIGS} from './versionConfig';
 
 const LS = {
   lang: 'ruffini.lang',
   theme: 'ruffini.theme',
   motion: 'ruffini.motion',
+  version: 'ruffini.version',
   hist: 'ruffini.hist',
   score: 'ruffini.score',
   streak: 'ruffini.streak',
@@ -42,7 +46,7 @@ function getInitialHashInput(): string {
   return 'x^3 - 6x^2 + 11x - 6';
 }
 
-const VALID_TABS: TabId[] = ['resolver', 'theorems', 'sandbox', 'quiz', 'learn'];
+const VALID_TABS: TabId[] = ['resolver', 'division', 'theorems', 'sandbox', 'quiz', 'learn'];
 
 function getInitialTab(): TabId {
   const hash = window.location.hash.replace(/^#/, '').toLowerCase().trim();
@@ -63,6 +67,11 @@ export default function App() {
   const [reduceMotion, setReduceMotion] = useState<boolean>(
     () => localStorage.getItem(LS.motion) === 'off'
   );
+  const [appVersion, setAppVersion] = useState<AppVersion>(() => {
+    const saved = localStorage.getItem(LS.version);
+    return isValidAppVersion(saved) ? saved : 'v4+';
+  });
+  const [showVersionPanel, setShowVersionPanel] = useState(false);
   const [activeTab, setActiveTab] = useState<TabId>(getInitialTab);
   const [solverInput, setSolverInput] = useState<string>(getInitialHashInput);
   const [practicePoly, setPracticePoly] = useState<string | undefined>(undefined);
@@ -90,6 +99,15 @@ export default function App() {
   const {isInstallable, isInstalled, isIOS, install} = usePWAInstall();
 
   const t = TRANSLATIONS[lang];
+  const versionSpec = VERSION_CONFIGS[appVersion];
+
+  useEffect(() => {
+    localStorage.setItem(LS.version, appVersion);
+    if (!VERSION_CONFIGS[appVersion].tabs.includes(activeTab)) {
+      setActiveTab('resolver');
+      window.history.replaceState(null, '', '#resolver');
+    }
+  }, [appVersion, activeTab]);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -135,16 +153,16 @@ export default function App() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.altKey && e.key >= '1' && e.key <= '5') {
+      if (e.altKey && e.key >= '1' && e.key <= '6') {
         e.preventDefault();
-        const tabs: TabId[] = ['resolver', 'theorems', 'sandbox', 'quiz', 'learn'];
+        const tabs = VERSION_CONFIGS[appVersion].tabs;
         const target = tabs[Number(e.key) - 1];
         if (target) handleSelectTab(target);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  }, [appVersion]);
 
   const notify = (msg: string) => {
     setToastMsg(msg);
@@ -179,10 +197,17 @@ export default function App() {
     localStorage.setItem(LS.streak, '0');
   };
 
+  const handleVersionChange = (next: AppVersion) => {
+    setAppVersion(next);
+    const spec = VERSION_CONFIGS[next];
+    notify(formatMsg(t.ver_switched, {ver: spec.label, stage: t[spec.esoStageKey]}));
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
       <TopBar
         activeTab={activeTab}
+        activeVersion={appVersion}
         onSelectTab={handleSelectTab}
         onOpenHistory={() => setDrawerOpen(true)}
         t={t}
@@ -191,8 +216,40 @@ export default function App() {
       {/* Workspace utility toolbar (below top bar) */}
       <div className="noprint border-b border-slate-200 dark:border-slate-800/80 bg-white/60 dark:bg-slate-900/40">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
-          <div className="text-xs text-slate-500 dark:text-slate-400">
-            Ruffini · Remainder · Factor · p/q
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              aria-label={t.ver_label}
+              value={appVersion}
+              onChange={(e) => handleVersionChange(e.target.value as AppVersion)}
+              className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-200"
+            >
+              {APP_VERSIONS.map((ver) => {
+                const spec = VERSION_CONFIGS[ver];
+                return (
+                  <option key={ver} value={ver}>
+                    {spec.label} · {t[spec.esoStageKey]} ({spec.featureCount})
+                  </option>
+                );
+              })}
+            </select>
+
+            <button
+              type="button"
+              onClick={() => setShowVersionPanel((open) => !open)}
+              aria-expanded={showVersionPanel}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                showVersionPanel
+                  ? 'border-emerald-600 dark:border-emerald-400 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                  : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-emerald-500'
+              }`}
+            >
+              <Layers className="w-3.5 h-3.5" />
+              <span>{t.ver_stages_btn}</span>
+            </button>
+
+            <span className="hidden md:inline text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
+              {formatMsg(t.ver_features_count, {n: versionSpec.featureCount})}
+            </span>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -253,6 +310,17 @@ export default function App() {
       </div>
 
       <main className="flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+        <VersionSelectorPanel
+          open={showVersionPanel}
+          activeVersion={appVersion}
+          onSelectVersion={(ver) => {
+            handleVersionChange(ver);
+            setShowVersionPanel(false);
+          }}
+          onClose={() => setShowVersionPanel(false)}
+          t={t}
+        />
+
         {showCylBanner && (
           <CifrasLetrasPromo
             variant="banner"
@@ -273,11 +341,23 @@ export default function App() {
             }
             onNotify={notify}
             theme={theme}
+            versionSpec={versionSpec}
             t={t}
           />
         )}
 
-        {activeTab === 'theorems' && (
+        {activeTab === 'division' && versionSpec.tabs.includes('division') && (
+          <DivisionView
+            onSendToSolver={(expr) => {
+              setSolverInput(expr);
+              handleSelectTab('resolver');
+            }}
+            versionSpec={versionSpec}
+            t={t}
+          />
+        )}
+
+        {activeTab === 'theorems' && versionSpec.tabs.includes('theorems') && (
           <TheoremsView
             onSendToSolver={(expr) => {
               setSolverInput(expr);
@@ -288,6 +368,7 @@ export default function App() {
               handleSelectTab('sandbox');
             }}
             onNotify={notify}
+            versionSpec={versionSpec}
             t={t}
           />
         )}
@@ -311,13 +392,25 @@ export default function App() {
                 ts: Date.now(),
               })
             }
+            versionSpec={versionSpec}
             t={t}
           />
         )}
 
-        {activeTab === 'quiz' && <QuizView onNotify={notify} t={t} />}
+        {activeTab === 'quiz' && versionSpec.tabs.includes('quiz') && (
+          <QuizView onNotify={notify} versionSpec={versionSpec} t={t} />
+        )}
 
-        {activeTab === 'learn' && <LearnView lang={lang} t={t} />}
+        {activeTab === 'learn' && (
+          <LearnView
+            lang={lang}
+            t={t}
+            onTryInSolver={(expr) => {
+              setSolverInput(expr);
+              handleSelectTab('resolver');
+            }}
+          />
+        )}
       </main>
 
       <footer className="border-t border-slate-200 dark:border-slate-800 py-5 px-4 text-center text-xs text-slate-500 dark:text-slate-400">
