@@ -1,5 +1,5 @@
 import React from 'react';
-import {Check, GraduationCap, Lock, Unlock, X} from 'lucide-react';
+import {Check, ExternalLink, GraduationCap, Lock, Unlock, X} from 'lucide-react';
 import {formatMsg, TranslationPack} from '../i18n/translations';
 import {AppVersion} from '../types';
 import {APP_VERSIONS, VERSION_CONFIGS} from '../versionConfig';
@@ -118,6 +118,19 @@ export const VersionSelectorPanel: React.FC<VersionSelectorPanelProps> = ({
             </button>
           );
         })}
+      </div>
+
+      <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span className="text-slate-500 dark:text-slate-400">{t.promo_prev_v3}</span>
+        <a
+          href="https://ruffini.pages.dev"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 font-mono font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
+        >
+          <span>ruffini.pages.dev</span>
+          <ExternalLink className="w-3.5 h-3.5" />
+        </a>
       </div>
     </section>
   );

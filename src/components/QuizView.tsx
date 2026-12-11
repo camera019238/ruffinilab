@@ -8,12 +8,14 @@ import {
   polyToLatex,
   ruffiniStep,
 } from '../math/polynomial';
+import {HistoryEntry} from '../types';
 import {QuizModeId, QuizQuestionKind, VersionSpec} from '../versionConfig';
 import {CifrasLetrasPromo} from './CifrasLetrasPromo';
 import {MathDisplay} from './MathDisplay';
 
 interface QuizViewProps {
   onNotify: (msg: string) => void;
+  onSaveHistory?: (entry: Omit<HistoryEntry, 'id' | 'ts'>) => void;
   versionSpec: VersionSpec;
   t: TranslationPack;
 }
@@ -132,7 +134,7 @@ function generateQuestion(t: TranslationPack, allowedKinds: QuizQuestionKind[]):
   };
 }
 
-export const QuizView: React.FC<QuizViewProps> = ({onNotify, versionSpec, t}) => {
+export const QuizView: React.FC<QuizViewProps> = ({onNotify, onSaveHistory, versionSpec, t}) => {
   const [mode, setMode] = useState<QuizMode>(versionSpec.quiz.modes[0] ?? 'blitz');
   const [running, setRunning] = useState(false);
   const [timeLeft, setTimeLeft] = useState(60);
@@ -144,6 +146,14 @@ export const QuizView: React.FC<QuizViewProps> = ({onNotify, versionSpec, t}) =>
   const [finishReason, setFinishReason] = useState<'time' | 'lives' | null>(null);
 
   const timerRef = useRef<number | null>(null);
+  const scoreRef = useRef(0);
+  const attemptsRef = useRef(0);
+  const modeRef = useRef<QuizMode>(mode);
+  const loggedRoundRef = useRef(false);
+
+  useEffect(() => {
+    modeRef.current = mode;
+  }, [mode]);
 
   useEffect(() => {
     if (!versionSpec.quiz.modes.includes(mode)) {
@@ -157,17 +167,46 @@ export const QuizView: React.FC<QuizViewProps> = ({onNotify, versionSpec, t}) =>
     };
   }, []);
 
+  const recordQuizRound = () => {
+    if (loggedRoundRef.current || attemptsRef.current <= 0 || !onSaveHistory) return;
+    loggedRoundRef.current = true;
+    const sc = scoreRef.current;
+    const att = attemptsRef.current;
+    const acc = Math.round((sc / att) * 100);
+    onSaveHistory({
+      type: 'quiz',
+      subMode: modeRef.current,
+      coefs: [],
+      poly: `Quiz · ${modeRef.current.toUpperCase()}`,
+      quizScore: sc,
+      quizAttempts: att,
+      quizAccuracy: acc,
+      correct: sc > 0,
+    });
+  };
+
+  useEffect(() => {
+    if (finishReason !== null) {
+      recordQuizRound();
+    }
+  }, [finishReason]);
+
   const stopSession = (reason: 'time' | 'lives' | null = null) => {
     if (timerRef.current) {
       window.clearInterval(timerRef.current);
       timerRef.current = null;
     }
+    recordQuizRound();
     setRunning(false);
     setFinishReason(reason);
   };
 
   const startQuiz = () => {
     if (timerRef.current) window.clearInterval(timerRef.current);
+    if (running) recordQuizRound();
+    loggedRoundRef.current = false;
+    scoreRef.current = 0;
+    attemptsRef.current = 0;
     setScore(0);
     setAttempts(0);
     setTimeLeft(60);
@@ -193,9 +232,11 @@ export const QuizView: React.FC<QuizViewProps> = ({onNotify, versionSpec, t}) =>
 
   const handleAnswer = (val: string) => {
     if (!running || !question) return;
-    setAttempts((a) => a + 1);
+    attemptsRef.current += 1;
+    setAttempts(attemptsRef.current);
     if (val === question.answer) {
-      const nextScore = score + 1;
+      const nextScore = scoreRef.current + 1;
+      scoreRef.current = nextScore;
       setScore(nextScore);
       if (nextScore > bestScore) {
         setBestScore(nextScore);

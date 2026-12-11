@@ -28,9 +28,11 @@ export type Difficulty = 'easy' | 'medium' | 'hard' | 'genius';
 
 export type ThemeMode = 'dark' | 'light';
 
+export type HistoryEntryType = 'solve' | 'practice' | 'equation' | 'division' | 'quiz';
+
 export interface HistoryEntry {
   id: string;
-  type: 'solve' | 'practice';
+  type: HistoryEntryType;
   coefs: number[];
   poly: string;
   factor?: string;
@@ -38,4 +40,28 @@ export interface HistoryEntry {
   remainder?: number;
   correct?: boolean;
   ts: number;
+  // Extended registered values
+  version?: AppVersion;
+  subMode?: string;
+  degree?: number;
+  rationalRoots?: number[];
+  irrationalRoots?: number[];
+  complexRoots?: {re: number; im: number}[];
+  derivative?: string;
+  secondDerivative?: string;
+  integral?: string;
+  vietaSum?: number;
+  vietaProd?: number;
+  cauchyBound?: number;
+  parity?: 'even' | 'odd' | 'neither';
+  yIntercept?: number;
+  pAtOne?: number;
+  divisor?: string;
+  quotient?: string;
+  operator?: string;
+  solutionText?: string;
+  quizScore?: number;
+  quizAttempts?: number;
+  quizAccuracy?: number;
+  notes?: string;
 }

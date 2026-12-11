@@ -27,7 +27,7 @@ import {
   toFractionLatex,
   toFractionText,
 } from '../math/polynomial';
-import {SolverSubTab, ThemeMode} from '../types';
+import {HistoryEntry, SolverSubTab, ThemeMode} from '../types';
 import {VersionSpec} from '../versionConfig';
 import {MathDisplay} from './MathDisplay';
 import {PolynomialGraph} from './PolynomialGraph';
@@ -44,7 +44,7 @@ import {
 interface ResolverViewProps {
   inputValue: string;
   onChangeInput: (val: string) => void;
-  onSaveHistory: (coefs: number[], poly: string, factor: string) => void;
+  onSaveHistory: (entry: Omit<HistoryEntry, 'id' | 'ts'>) => void;
   onNotify: (msg: string) => void;
   theme: ThemeMode;
   versionSpec: VersionSpec;
@@ -125,7 +125,28 @@ export const ResolverView: React.FC<ResolverViewProps> = ({
 
     const a = analyzePolynomial(coefs);
     if (save) {
-      onSaveHistory(coefs, polyToText(coefs), a.factorizationText);
+      onSaveHistory({
+        type: 'solve',
+        subMode: 'ruffini',
+        coefs,
+        poly: polyToText(coefs),
+        factor: a.factorizationText,
+        degree: a.degree,
+        rationalRoots: a.rational,
+        irrationalRoots: a.irrational,
+        complexRoots: a.complex,
+        derivative: polyToText(a.firstDerivative),
+        secondDerivative: polyToText(a.secondDerivative),
+        integral: `${polyToText(a.integralCoefs)} + C`,
+        vietaSum: a.vieta.sumOfRoots,
+        vietaProd: a.vieta.productOfRoots,
+        cauchyBound: a.cauchyBound,
+        parity: a.parity,
+        yIntercept: a.yIntercept,
+        pAtOne: R6(evalPoly(coefs, 1)),
+        r: a.steps[0]?.r,
+        remainder: a.steps[0]?.remainder ?? 0,
+      });
     }
     window.location.hash = 'p=' + encodeURIComponent(coefs.join(','));
   };
@@ -423,6 +444,8 @@ export const ResolverView: React.FC<ResolverViewProps> = ({
         <SolverEquationsSection
           activeCoefs={solvedCoefs}
           onLoadPoly={handleLoadPolyFromSub}
+          onSaveEquation={onSaveHistory}
+          onNotify={onNotify}
           t={t}
         />
       )}

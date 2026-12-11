@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {CheckCircle2, Divide, Send} from 'lucide-react';
+import {BookmarkPlus, CheckCircle2, Divide, Send} from 'lucide-react';
 import {formatMsg, TranslationPack} from '../i18n/translations';
 import {
   evalPoly,
@@ -15,6 +15,7 @@ import {
   toFractionText,
   trimLeadingZeros,
 } from '../math/polynomial';
+import {HistoryEntry} from '../types';
 import {VersionSpec} from '../versionConfig';
 import {HornerDivisionStepper} from './HornerStepperTable';
 import {MathDisplay} from './MathDisplay';
@@ -22,6 +23,8 @@ import {RuffiniTable} from './RuffiniTable';
 
 interface DivisionViewProps {
   onSendToSolver: (expr: string) => void;
+  onSaveHistory?: (entry: Omit<HistoryEntry, 'id' | 'ts'>) => void;
+  onNotify?: (msg: string) => void;
   versionSpec: VersionSpec;
   t: TranslationPack;
 }
@@ -34,7 +37,13 @@ const DIVISION_PRESETS = [
   {p: '2x^3 - 3x^2 - 2x + 3', d: '2x - 1'},
 ];
 
-export const DivisionView: React.FC<DivisionViewProps> = ({onSendToSolver, versionSpec, t}) => {
+export const DivisionView: React.FC<DivisionViewProps> = ({
+  onSendToSolver,
+  onSaveHistory,
+  onNotify,
+  versionSpec,
+  t,
+}) => {
   const [dividendInput, setDividendInput] = useState('2x^4 - 3x^3 + 5x^2 - 2x + 7');
   const [divisorInput, setDivisorInput] = useState('x^2 - 2x + 3');
   const [methodTab, setMethodTab] = useState<'long' | 'horner' | 'ruffini'>('long');
@@ -246,6 +255,38 @@ export const DivisionView: React.FC<DivisionViewProps> = ({onSendToSolver, versi
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>{t.div_send_r}</span>
+                </button>
+              )}
+              {onSaveHistory && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const scalarRem =
+                      longRes.remainder.length === 1 ? longRes.remainder[0] : undefined;
+                    onSaveHistory({
+                      type: 'division',
+                      subMode: methodTab,
+                      coefs: divdCoefs,
+                      poly: polyToText(divdCoefs),
+                      divisor: polyToText(divrCoefs),
+                      quotient: polyToText(longRes.quotient),
+                      factor: polyToText(longRes.remainder),
+                      remainder: isExact ? 0 : scalarRem,
+                      degree: Math.max(0, divdCoefs.length - 1),
+                      yIntercept: divdCoefs[divdCoefs.length - 1],
+                      pAtOne: R6(evalPoly(divdCoefs, 1)),
+                      r: isLinearDivisor ? linearRoot : undefined,
+                      correct: isExact,
+                      notes: verifyValid
+                        ? `P(${fmtNum(verifyX)}) = ${fmtNum(pAtX)}`
+                        : undefined,
+                    });
+                    onNotify?.(t.nav_history);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-emerald-500 transition-colors ml-auto"
+                >
+                  <BookmarkPlus className="w-3.5 h-3.5" />
+                  <span>{t.nav_history}</span>
                 </button>
               )}
             </div>

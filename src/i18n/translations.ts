@@ -119,6 +119,7 @@ export interface TranslationPack {
   promo_ec_desc: string;
   promo_ec_cta: string;
   promo_ec_short: string;
+  promo_prev_v3: string;
   // Solver
   sol_sub_ruffini: string;
   sol_sub_horner: string;
@@ -558,6 +559,7 @@ const EN: TranslationPack = {
   promo_ec_desc: 'Step-by-step interactive equation trainer and drills right in your browser.',
   promo_ec_cta: 'Open ecuaciones.pages.dev',
   promo_ec_short: 'Ecuaciones (ecuaciones.pages.dev)',
+  promo_prev_v3: 'Previous version v3+ (ruffini.pages.dev)',
   sol_sub_ruffini: 'Ruffini',
   sol_sub_horner: 'Horner',
   sol_sub_basic_div: 'Basic Division',
@@ -986,6 +988,7 @@ const ES: TranslationPack = {
   promo_ec_desc: 'Laboratorio interactivo complementario para entrenar y verificar ecuaciones paso a paso en tu navegador.',
   promo_ec_cta: 'Ir a ecuaciones.pages.dev',
   promo_ec_short: 'Ecuaciones (ecuaciones.pages.dev)',
+  promo_prev_v3: 'Versión previa v3+ (ruffini.pages.dev)',
   sol_sub_ruffini: 'Ruffini',
   sol_sub_horner: 'Horner',
   sol_sub_basic_div: 'División Básico',
@@ -1413,6 +1416,7 @@ const EU: TranslationPack = {
   promo_ec_desc: 'Ekuazioak lantzeko eta egiaztatzeko laborategi interaktibo osagarria.',
   promo_ec_cta: 'Ireki ecuaciones.pages.dev',
   promo_ec_short: 'Ecuaciones (ecuaciones.pages.dev)',
+  promo_prev_v3: 'Aurreko bertsioa v3+ (ruffini.pages.dev)',
   sol_sub_ruffini: 'Ruffini',
   sol_sub_horner: 'Horner',
   sol_sub_basic_div: 'Oinarrizko Zatiketa',
@@ -1841,6 +1845,7 @@ const GL: TranslationPack = {
   promo_ec_desc: 'Laboratorio interactivo complementario para resolver e comprobar ecuacións no navegador.',
   promo_ec_cta: 'Abrir ecuaciones.pages.dev',
   promo_ec_short: 'Ecuaciones (ecuaciones.pages.dev)',
+  promo_prev_v3: 'Versión previa v3+ (ruffini.pages.dev)',
   sol_sub_ruffini: 'Ruffini',
   sol_sub_horner: 'Horner',
   sol_sub_basic_div: 'División Básica',
@@ -2258,6 +2263,7 @@ const FR: TranslationPack = {
   promo_ec_desc: 'Laboratoire interactif complémentaire pour pratiquer les équations dans votre navigateur.',
   promo_ec_cta: 'Ouvrir ecuaciones.pages.dev',
   promo_ec_short: 'Ecuaciones (ecuaciones.pages.dev)',
+  promo_prev_v3: 'Version précédente v3+ (ruffini.pages.dev)',
   sol_sub_ruffini: 'Ruffini',
   sol_sub_horner: 'Horner',
   sol_sub_basic_div: 'Division Basique',
@@ -2675,6 +2681,7 @@ const DE: TranslationPack = {
   promo_ec_desc: 'Interaktives Begleitlabor zum Lösen und Überprüfen von Gleichungen direkt im Browser.',
   promo_ec_cta: 'ecuaciones.pages.dev öffnen',
   promo_ec_short: 'Ecuaciones (ecuaciones.pages.dev)',
+  promo_prev_v3: 'Vorherige Version v3+ (ruffini.pages.dev)',
   sol_sub_ruffini: 'Ruffini',
   sol_sub_horner: 'Horner',
   sol_sub_basic_div: 'Basisdivision',
@@ -3092,6 +3099,7 @@ const PL: TranslationPack = {
   promo_ec_desc: 'Interaktywne laboratorium uzupełniające do rozwiązywania równań w przeglądarce.',
   promo_ec_cta: 'Otwórz ecuaciones.pages.dev',
   promo_ec_short: 'Ecuaciones (ecuaciones.pages.dev)',
+  promo_prev_v3: 'Poprzednia wersja v3+ (ruffini.pages.dev)',
   sol_sub_ruffini: 'Ruffini',
   sol_sub_horner: 'Horner',
   sol_sub_basic_div: 'Podstawowe Dzielenie',
@@ -3509,6 +3517,7 @@ const CA: TranslationPack = {
   promo_ec_desc: 'Laboratori interactiu complementari per resoldre i verificar equacions al navegador.',
   promo_ec_cta: 'Obrir ecuaciones.pages.dev',
   promo_ec_short: 'Ecuaciones (ecuaciones.pages.dev)',
+  promo_prev_v3: 'Versió prèvia v3+ (ruffini.pages.dev)',
   sol_sub_ruffini: 'Ruffini',
   sol_sub_horner: 'Horner',
   sol_sub_basic_div: 'Divisió Bàsica',
@@ -3957,6 +3966,7 @@ const AST: TranslationPack = {
   promo_ec_desc: 'Llaboratoriu interactivu complementariu pa resolver y comprobar ecuaciones nel navegador.',
   promo_ec_cta: 'Dir a ecuaciones.pages.dev',
   promo_ec_short: 'Ecuaciones (ecuaciones.pages.dev)',
+  promo_prev_v3: 'Versión previa v3+ (ruffini.pages.dev)',
   sol_sub_ruffini: 'Ruffini',
   sol_sub_horner: 'Horner',
   sol_sub_basic_div: 'División Básicu',
@@ -4372,6 +4382,7 @@ const ZH: TranslationPack = {
   promo_ec_desc: '专为一次方程、二次方程与代数方程打造的交互式练习平台。',
   promo_ec_cta: '打开 ecuaciones.pages.dev',
   promo_ec_short: 'Ecuaciones (ecuaciones.pages.dev)',
+  promo_prev_v3: '旧版本 v3+ (ruffini.pages.dev)',
   sol_sub_ruffini: 'Ruffini',
   sol_sub_horner: 'Horner',
   sol_sub_basic_div: '基础除法',

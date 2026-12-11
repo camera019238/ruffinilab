@@ -182,8 +182,13 @@ export default function App() {
     }, 2400);
   };
 
-  const pushHistory = (entry: Omit<HistoryEntry, 'id'>) => {
-    const item: HistoryEntry = {...entry, id: `${Date.now()}-${Math.random()}`};
+  const pushHistory = (entry: Omit<HistoryEntry, 'id' | 'ts'> & {ts?: number}) => {
+    const item: HistoryEntry = {
+      ...entry,
+      version: entry.version ?? appVersion,
+      ts: entry.ts ?? Date.now(),
+      id: `${Date.now()}-${Math.random()}`,
+    };
     setHistory((prev) => {
       const next = [item, ...prev].slice(0, 200);
       localStorage.setItem(LS.hist, JSON.stringify(next));
@@ -374,9 +379,7 @@ export default function App() {
           <ResolverView
             inputValue={solverInput}
             onChangeInput={setSolverInput}
-            onSaveHistory={(coefs, poly, factor) =>
-              pushHistory({type: 'solve', coefs, poly, factor, ts: Date.now()})
-            }
+            onSaveHistory={pushHistory}
             onNotify={notify}
             theme={theme}
             versionSpec={versionSpec}
@@ -390,6 +393,8 @@ export default function App() {
               setSolverInput(expr);
               handleSelectTab('resolver');
             }}
+            onSaveHistory={pushHistory}
+            onNotify={notify}
             versionSpec={versionSpec}
             t={t}
           />
@@ -422,12 +427,15 @@ export default function App() {
             onSavePractice={(coefs, poly, r, remainder) =>
               pushHistory({
                 type: 'practice',
+                subMode: 'table',
                 coefs,
                 poly,
                 r,
                 remainder,
+                degree: Math.max(0, coefs.length - 1),
+                yIntercept: coefs[coefs.length - 1],
+                pAtOne: coefs.reduce((acc, c) => acc + c, 0),
                 correct: true,
-                ts: Date.now(),
               })
             }
             versionSpec={versionSpec}
@@ -436,7 +444,12 @@ export default function App() {
         )}
 
         {activeTab === 'quiz' && versionSpec.tabs.includes('quiz') && (
-          <QuizView onNotify={notify} versionSpec={versionSpec} t={t} />
+          <QuizView
+            onNotify={notify}
+            onSaveHistory={pushHistory}
+            versionSpec={versionSpec}
+            t={t}
+          />
         )}
 
         {activeTab === 'learn' && (
@@ -483,6 +496,15 @@ export default function App() {
             <span>{t.promo_ec_short}</span>
             <ExternalLink className="w-3 h-3" />
           </a>
+          <a
+            href="https://ruffini.pages.dev"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 font-semibold text-amber-700 dark:text-amber-400 hover:underline"
+          >
+            <span>{t.promo_prev_v3}</span>
+            <ExternalLink className="w-3 h-3" />
+          </a>
         </div>
       </footer>
 
@@ -491,13 +513,19 @@ export default function App() {
         history={history}
         onClose={() => setDrawerOpen(false)}
         onSelectEntry={(entry) => {
-          const expr = entry.coefs.join(' ');
-          if (entry.type === 'solve') {
+          const expr = entry.coefs?.join(' ') ?? '';
+          if (entry.type === 'quiz') {
+            if (versionSpec.tabs.includes('quiz')) {
+              handleSelectTab('quiz');
+            }
+          } else if (entry.type === 'practice') {
+            if (entry.coefs && entry.coefs.length >= 2) {
+              setPracticePoly(expr);
+            }
+            handleSelectTab('sandbox');
+          } else if (entry.coefs && entry.coefs.length >= 2) {
             setSolverInput(expr);
             handleSelectTab('resolver');
-          } else {
-            setPracticePoly(expr);
-            handleSelectTab('sandbox');
           }
         }}
         onClear={() => {
@@ -510,6 +538,7 @@ export default function App() {
           localStorage.setItem(LS.hist, JSON.stringify(clean));
         }}
         onNotify={notify}
+        lang={lang}
         t={t}
       />
 

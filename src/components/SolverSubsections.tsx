@@ -1,5 +1,6 @@
 import React, {useMemo, useState} from 'react';
 import {
+  BookmarkPlus,
   CheckCircle2,
   Divide,
   ExternalLink,
@@ -34,6 +35,7 @@ import {
   toFractionText,
   trimLeadingZeros,
 } from '../math/polynomial';
+import {HistoryEntry} from '../types';
 import {VersionSpec} from '../versionConfig';
 import {HornerDivisionStepper, HornerEvalStepper} from './HornerStepperTable';
 import {MathDisplay} from './MathDisplay';
@@ -1170,6 +1172,8 @@ export const SolverNumericPropsSection: React.FC<SolverNumericPropsSectionProps>
 interface SolverEquationsSectionProps {
   activeCoefs: number[];
   onLoadPoly: (expr: string, goToRuffini?: boolean) => void;
+  onSaveEquation?: (entry: Omit<HistoryEntry, 'id' | 'ts'>) => void;
+  onNotify?: (msg: string) => void;
   t: TranslationPack;
 }
 
@@ -1213,6 +1217,8 @@ function formatBoundText(v: number | null, isLeft: boolean): string {
 export const SolverEquationsSection: React.FC<SolverEquationsSectionProps> = ({
   activeCoefs,
   onLoadPoly,
+  onSaveEquation,
+  onNotify,
   t,
 }) => {
   const [lhsInput, setLhsInput] = useState('x^2 - 5x + 6');
@@ -1420,13 +1426,42 @@ export const SolverEquationsSection: React.FC<SolverEquationsSectionProps> = ({
                 }`}
               >
                 <div className="space-y-1.5">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
-                    {eqRes.empty ? (
-                      <XCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
-                    ) : (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                    <span className="inline-flex items-center gap-2">
+                      {eqRes.empty ? (
+                        <XCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                      ) : (
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                      )}
+                      <span>{t.eq_solutions}</span>
+                    </span>
+                    {onSaveEquation && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onSaveEquation({
+                            type: 'equation',
+                            subMode: op === '=' ? 'equation' : 'inequality',
+                            coefs: eqRes.diffCoefs,
+                            poly: `${polyToText(eqRes.lhsCoefs)} ${opSymbol} ${polyToText(eqRes.rhsCoefs)}`,
+                            operator: opSymbol,
+                            solutionText: eqRes.intervalsText,
+                            factor: eqRes.analysis?.factorizationText,
+                            degree: Math.max(0, eqRes.diffCoefs.length - 1),
+                            rationalRoots: eqRes.analysis?.rational,
+                            irrationalRoots: eqRes.analysis?.irrational,
+                            complexRoots: eqRes.analysis?.complex,
+                            derivative: eqRes.analysis ? polyToText(eqRes.analysis.firstDerivative) : undefined,
+                            yIntercept: eqRes.analysis?.yIntercept,
+                          });
+                          onNotify?.(t.nav_history);
+                        }}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-emerald-500 transition-colors"
+                      >
+                        <BookmarkPlus className="w-3.5 h-3.5" />
+                        <span>{t.nav_history}</span>
+                      </button>
                     )}
-                    <span>{t.eq_solutions}</span>
                   </div>
 
                   <div className="text-base font-semibold text-slate-900 dark:text-slate-100">
