@@ -16,6 +16,7 @@ import {
   trimLeadingZeros,
 } from '../math/polynomial';
 import {VersionSpec} from '../versionConfig';
+import {HornerDivisionStepper} from './HornerStepperTable';
 import {MathDisplay} from './MathDisplay';
 import {RuffiniTable} from './RuffiniTable';
 
@@ -350,77 +351,7 @@ export const DivisionView: React.FC<DivisionViewProps> = ({onSendToSolver, versi
           {methodTab === 'horner' && hornerRes && hornerRes.qLen > 0 && (
             <div className="space-y-3">
               <p className="text-xs text-slate-500 dark:text-slate-400">{t.hor_table_hint}</p>
-              <div className="overflow-x-auto pb-2">
-                <table className="border-collapse font-mono text-sm tabular-nums">
-                  <tbody>
-                    <tr className="border-b-2 border-slate-300 dark:border-slate-700">
-                      <td className="border border-slate-200 dark:border-slate-800 bg-sky-500/10 px-4 py-2.5 text-center font-bold text-sky-700 dark:text-sky-400 min-w-[64px]">
-                        {fmtNum(hornerRes.leadDivisor)}
-                      </td>
-                      {hornerRes.dividend.map((c, idx) => (
-                        <td
-                          key={`hd-${idx}`}
-                          className={`border border-slate-200 dark:border-slate-800 px-4 py-2.5 text-center font-semibold min-w-[64px] text-slate-900 dark:text-slate-100 ${
-                            idx === hornerRes.qLen ? 'border-l-2 border-l-amber-500' : ''
-                          }`}
-                        >
-                          {fmtNum(c)}
-                        </td>
-                      ))}
-                    </tr>
-                    {Array.from({
-                      length: Math.max(hornerRes.negTail.length, hornerRes.distributedRows.length),
-                    }).map((_, rowIdx) => (
-                      <tr key={`hr-${rowIdx}`}>
-                        <td className="border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800/70 px-4 py-2 text-center font-semibold text-rose-600 dark:text-rose-400">
-                          {rowIdx < hornerRes.negTail.length
-                            ? fmtNum(hornerRes.negTail[rowIdx])
-                            : ''}
-                        </td>
-                        {hornerRes.dividend.map((_c, colIdx) => {
-                          const val =
-                            rowIdx < hornerRes.distributedRows.length
-                              ? hornerRes.distributedRows[rowIdx][colIdx]
-                              : null;
-                          return (
-                            <td
-                              key={`hc-${rowIdx}-${colIdx}`}
-                              className={`border border-slate-200 dark:border-slate-800 px-4 py-2 text-center text-slate-600 dark:text-slate-300 ${
-                                colIdx === hornerRes.qLen ? 'border-l-2 border-l-amber-500' : ''
-                              }`}
-                            >
-                              {val === null ? '' : fmtNum(val)}
-                            </td>
-                          );
-                        })}
-                      </tr>
-                    ))}
-                    <tr className="border-t-2 border-emerald-500">
-                      <td className="border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-4 py-2.5 text-center text-xs text-slate-500">
-                        Q | R
-                      </td>
-                      {hornerRes.columnSums.map((sum, colIdx) => {
-                        const isQ = colIdx < hornerRes.qLen;
-                        const dispVal = isQ ? R6(sum / hornerRes.leadDivisor) : sum;
-                        return (
-                          <td
-                            key={`hs-${colIdx}`}
-                            className={`border border-slate-200 dark:border-slate-800 px-4 py-2.5 text-center font-bold ${
-                              colIdx === hornerRes.qLen ? 'border-l-2 border-l-amber-500' : ''
-                            } ${
-                              isQ
-                                ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-                                : 'bg-amber-500/10 text-amber-700 dark:text-amber-300'
-                            }`}
-                          >
-                            {fmtNum(dispVal)}
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
+              <HornerDivisionStepper horDivRes={hornerRes} t={t} />
             </div>
           )}
 

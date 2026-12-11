@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ruffini Lab — 学术指南 (中文)</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root { --bg:#0b0f17; --panel:#111827; --panel-2:#1a2234; --line:#1e293b; --txt:#f1f5f9; --muted:#94a3b8; --accent:#10b981; --accent-2:#38bdf8; --danger:#f87171; --mono:"IBM Plex Mono",monospace; --sans:"Plus Jakarta Sans","PingFang SC","Microsoft YaHei",system-ui,sans-serif; }
+  *{box-sizing:border-box}
+  body{background:var(--bg);color:var(--txt);font-family:var(--sans);line-height:1.7;margin:0;padding:24px}
+  .noprint-bar{max-width:860px;margin:0 auto 24px;padding:14px 20px;background:var(--panel);border:1px solid var(--line);border-radius:12px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .actions{display:flex;gap:10px;align-items:center}
+  .btn{background:var(--accent);color:#04120c;font-weight:700;border:none;padding:10px 18px;border-radius:10px;cursor:pointer;font-family:var(--sans);font-size:14px;text-decoration:none}
+  .btn.sec{background:var(--panel-2);color:var(--txt);border:1px solid var(--line);font-weight:600}
+  .doc{max-width:860px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:40px}
+  header{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:28px}
+  .logo{font-family:var(--mono);font-weight:700;font-size:18px;color:var(--accent)}
+  h1{font-size:28px;margin:10px 0 6px;line-height:1.25}
+  .subtitle{color:var(--muted);font-size:15px}
+  h2{color:var(--accent);font-size:19px;border-bottom:1px solid var(--line);padding-bottom:6px;margin-top:30px}
+  h3{color:var(--accent-2);font-size:16px;margin-top:18px;margin-bottom:6px}
+  p{font-size:15px;margin:8px 0}
+  code{font-family:var(--mono);background:var(--panel-2);color:var(--accent);padding:2px 6px;border-radius:5px;font-size:13.5px;border:1px solid var(--line)}
+  .box{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:18px;margin:16px 0}
+  table.ruffini{border-collapse:collapse;font-family:var(--mono);font-size:15px;margin:14px 0}
+  table.ruffini td{border:1px solid var(--line);padding:10px 16px;text-align:center;min-width:54px;font-variant-numeric:tabular-nums}
+  table.ruffini .rlabel{color:var(--accent-2);font-weight:600;background:var(--panel)}
+  table.ruffini .prod{color:var(--muted)}
+  table.ruffini .sum{color:var(--accent);font-weight:600}
+  table.ruffini .rem{color:var(--danger);font-weight:600}
+  table.ruffini .divline td{border-top:2px solid var(--accent)}
+  @media print {
+    body{background:#fff;color:#0f172a;padding:0}
+    .noprint-bar{display:none!important}
+    .doc{background:#fff;border:none;padding:12px;max-width:100%}
+    .box{background:#f8fafc;border-color:#cbd5e1}
+    h2{color:#047857;border-color:#cbd5e1}
+    h3{color:#0369a1}
+    code{background:#f1f5f9;color:#047857;border-color:#cbd5e1}
+    table.ruffini td{border-color:#cbd5e1}
+    table.ruffini .rlabel{background:#f8fafc;color:#0369a1}
+    table.ruffini .sum{color:#047857}
+    table.ruffini .rem{color:#dc2626}
+  }
+</style>
+</head>
+<body>
+<div class="noprint-bar">
+  <div><strong>Ruffini 法则与多项式定理学术指南 — 打印或保存为 PDF</strong></div>
+  <div class="actions">
+    <a class="btn sec" href="/">返回应用</a>
+    <button class="btn" type="button" onclick="window.print()">打印 / 保存 PDF</button>
+  </div>
+</div>
+<div class="doc">
+  <header>
+    <div class="logo">Ruffini Lab</div>
+    <h1>学术指南：Ruffini 法则、Horner 算法与多项式定理</h1>
+    <div class="subtitle">综合除法、余数定理、因式定理与有理根定理 (p/q)</div>
+  </header>
+  <section>
+    <h2>1. 什么是 Ruffini 法则？</h2>
+    <p>Ruffini 法则是一种高效的综合除法算法，用于将任意多项式 <i>P(x)</i> 除以一次二项式 <code>(x − r)</code>。</p>
+    <div class="box">
+      <strong>多项式带余除法恒等式：</strong><br />
+      <code>P(x) = (x − r) · Q(x) + R</code>
+      <p style="margin-top:10px;margin-bottom:0">其中 <i>P(x)</i> 为被除式，<i>(x − r)</i> 为除式，<i>Q(x)</i> 为商式（次数为 n−1），<i>R</i> 为常数余数。</p>
+    </div>
+  </section>
+  <section>
+    <h2>2. 分步示例演示</h2>
+    <p>计算 <code>P(x) = 2x³ − 4x² + 3x − 5</code> 除以 <code>(x − 2)</code>（根 <code>r = 2</code>）。</p>
+    <div class="box">
+      <table class="ruffini">
+        <tr><td class="rlabel">2</td><td>2</td><td>−4</td><td>3</td><td>−5</td></tr>
+        <tr><td class="rlabel"></td><td></td><td class="prod">4</td><td class="prod">0</td><td class="prod">6</td></tr>
+        <tr class="divline"><td class="rlabel"></td><td class="sum">2</td><td class="sum">0</td><td class="sum">3</td><td class="rem">1</td></tr>
+      </table>
+      <p style="margin-bottom:0"><strong>结果：商式 <code>Q(x) = 2x² + 3</code>，余数 <code>R = 1</code>。</strong></p>
+    </div>
+  </section>
+  <section>
+    <h2>3. 基本定理</h2>
+    <h3>余数定理</h3>
+    <p>直接计算 <i>P(a)</i> 即可得到 <i>P(x)</i> 除以 <i>(x − a)</i> 时的精确余数 <i>R</i>：<code>R = P(a)</code>。</p>
+    <h3>因式定理</h3>
+    <p>一次二项式 <i>(x − a)</i> 是 <i>P(x)</i> 的因式，当且仅当 <i>P(a) = 0</i>。</p>
+  </section>
+  <section>
+    <h2>4. 有理根定理 (p/q)</h2>
+    <p>对于整系数多项式，任意最简分数形式的有理根 <code>x = p/q</code> 必满足：<code>p</code> 整除常数项 <code>a₀</code>，且 <code>q</code> 整除首项系数 <code>aₙ</code>。</p>
+  </section>
+</div>
+</body>
+</html>

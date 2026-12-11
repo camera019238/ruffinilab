@@ -1,4 +1,4 @@
-import {DE_COPY, EN_COPY, EU_COPY, PL_COPY} from './articles/international';
+import {DE_COPY, EN_COPY, EU_COPY, PL_COPY, ZH_COPY} from './articles/international';
 import {AST_COPY, CA_COPY, ES_COPY, FR_COPY, GL_COPY, VA_COPY} from './articles/romance';
 import {LocalizedArticleCopy} from './articles/types';
 import {LangCode} from './translations';
@@ -224,6 +224,7 @@ const COPIES: Record<LangCode, LocalizedArticleCopy> = {
   ca: CA_COPY,
   va: VA_COPY,
   ast: AST_COPY,
+  zh: ZH_COPY,
 };
 
 function buildArticle(copy: LocalizedArticleCopy): LearnArticle {

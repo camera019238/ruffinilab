@@ -1,5 +1,5 @@
 import React from 'react';
-import {Check, GraduationCap, X} from 'lucide-react';
+import {Check, GraduationCap, Lock, Unlock, X} from 'lucide-react';
 import {formatMsg, TranslationPack} from '../i18n/translations';
 import {AppVersion} from '../types';
 import {APP_VERSIONS, VERSION_CONFIGS} from '../versionConfig';
@@ -7,6 +7,7 @@ import {APP_VERSIONS, VERSION_CONFIGS} from '../versionConfig';
 interface VersionSelectorPanelProps {
   open: boolean;
   activeVersion: AppVersion;
+  v5Unlocked: boolean;
   onSelectVersion: (v: AppVersion) => void;
   onClose: () => void;
   t: TranslationPack;
@@ -15,6 +16,7 @@ interface VersionSelectorPanelProps {
 export const VersionSelectorPanel: React.FC<VersionSelectorPanelProps> = ({
   open,
   activeVersion,
+  v5Unlocked,
   onSelectVersion,
   onClose,
   t,
@@ -54,6 +56,7 @@ export const VersionSelectorPanel: React.FC<VersionSelectorPanelProps> = ({
         {APP_VERSIONS.map((ver) => {
           const spec = VERSION_CONFIGS[ver];
           const active = ver === activeVersion;
+          const locked = Boolean(spec.requiresPassword && !v5Unlocked);
           const stageLabel = t[spec.esoStageKey];
           const descLabel = t[spec.summaryKey];
           const countLabel = formatMsg(t.ver_features_count, {n: spec.featureCount});
@@ -67,18 +70,30 @@ export const VersionSelectorPanel: React.FC<VersionSelectorPanelProps> = ({
               className={`text-left rounded-xl border p-4 transition-colors flex flex-col justify-between gap-3 ${
                 active
                   ? 'border-emerald-600 dark:border-emerald-400 bg-emerald-500/5'
+                  : spec.requiresPassword
+                  ? 'border-amber-500/40 dark:border-amber-500/30 bg-amber-500/5 hover:border-amber-500'
                   : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/70 hover:border-emerald-500/60'
               }`}
             >
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-sm font-bold text-slate-900 dark:text-slate-100">
-                    {spec.label}
+                  <span className="inline-flex items-center gap-1.5 font-mono text-sm font-bold text-slate-900 dark:text-slate-100">
+                    <span>{spec.label}</span>
+                    {spec.requiresPassword &&
+                      (locked ? (
+                        <Lock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                      ) : (
+                        <Unlock className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                      ))}
                   </span>
                   {active ? (
                     <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                       <Check className="w-3.5 h-3.5" />
                       <span>{t.ver_active}</span>
+                    </span>
+                  ) : locked ? (
+                    <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-400">
+                      {t.ver_v5_locked}
                     </span>
                   ) : (
                     <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">

@@ -1,5 +1,6 @@
 import React, {useEffect, useState} from 'react';
-import {Download, ExternalLink, Layers, Moon, Sparkles, Sun, WifiOff} from 'lucide-react';
+import {Download, ExternalLink, Eye, EyeOff, Layers, Lock, Moon, Sparkles, Sun, WifiOff, X} from 'lucide-react';
+import {AdvancedMathView} from './components/AdvancedMathView';
 import {CifrasLetrasPromo} from './components/CifrasLetrasPromo';
 import {DivisionView} from './components/DivisionView';
 import {HistoryDrawer} from './components/HistoryDrawer';
@@ -46,7 +47,8 @@ function getInitialHashInput(): string {
   return 'x^3 - 6x^2 + 11x - 6';
 }
 
-const VALID_TABS: TabId[] = ['resolver', 'division', 'theorems', 'sandbox', 'quiz', 'learn'];
+const VALID_TABS: TabId[] = ['resolver', 'division', 'theorems', 'sandbox', 'quiz', 'learn', 'advanced'];
+const V5_SECRET = 'pelalabanana';
 
 function getInitialTab(): TabId {
   const hash = window.location.hash.replace(/^#/, '').toLowerCase().trim();
@@ -67,10 +69,19 @@ export default function App() {
   const [reduceMotion, setReduceMotion] = useState<boolean>(
     () => localStorage.getItem(LS.motion) === 'off'
   );
+  const [v5Unlocked, setV5Unlocked] = useState<boolean>(
+    () => sessionStorage.getItem('ruffini.v5unlocked') === '1'
+  );
   const [appVersion, setAppVersion] = useState<AppVersion>(() => {
     const saved = localStorage.getItem(LS.version);
+    const unlocked = sessionStorage.getItem('ruffini.v5unlocked') === '1';
+    if (saved === 'v5+' && !unlocked) return 'v4+';
     return isValidAppVersion(saved) ? saved : 'v4+';
   });
+  const [pendingV5Modal, setPendingV5Modal] = useState(false);
+  const [v5PwdInput, setV5PwdInput] = useState('');
+  const [v5PwdError, setV5PwdError] = useState(false);
+  const [showV5Pwd, setShowV5Pwd] = useState(false);
   const [showVersionPanel, setShowVersionPanel] = useState(false);
   const [activeTab, setActiveTab] = useState<TabId>(getInitialTab);
   const [solverInput, setSolverInput] = useState<string>(getInitialHashInput);
@@ -153,7 +164,7 @@ export default function App() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.altKey && e.key >= '1' && e.key <= '6') {
+      if (e.altKey && e.key >= '1' && e.key <= '7') {
         e.preventDefault();
         const tabs = VERSION_CONFIGS[appVersion].tabs;
         const target = tabs[Number(e.key) - 1];
@@ -198,9 +209,32 @@ export default function App() {
   };
 
   const handleVersionChange = (next: AppVersion) => {
+    if (next === 'v5+' && !v5Unlocked) {
+      setV5PwdInput('');
+      setV5PwdError(false);
+      setShowV5Pwd(false);
+      setPendingV5Modal(true);
+      return;
+    }
     setAppVersion(next);
     const spec = VERSION_CONFIGS[next];
     notify(formatMsg(t.ver_switched, {ver: spec.label, stage: t[spec.esoStageKey]}));
+  };
+
+  const handleUnlockV5Submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (v5PwdInput.trim() === V5_SECRET) {
+      setV5Unlocked(true);
+      sessionStorage.setItem('ruffini.v5unlocked', '1');
+      setPendingV5Modal(false);
+      setV5PwdInput('');
+      setV5PwdError(false);
+      setAppVersion('v5+');
+      setShowVersionPanel(false);
+      notify(t.ver_v5_unlocked_toast);
+    } else {
+      setV5PwdError(true);
+    }
   };
 
   return (
@@ -225,9 +259,10 @@ export default function App() {
             >
               {APP_VERSIONS.map((ver) => {
                 const spec = VERSION_CONFIGS[ver];
+                const lockMark = spec.requiresPassword ? (v5Unlocked ? ' 🔓' : ' 🔒') : '';
                 return (
                   <option key={ver} value={ver}>
-                    {spec.label} · {t[spec.esoStageKey]} ({spec.featureCount})
+                    {spec.label}{lockMark} · {t[spec.esoStageKey]} ({spec.featureCount})
                   </option>
                 );
               })}
@@ -313,9 +348,12 @@ export default function App() {
         <VersionSelectorPanel
           open={showVersionPanel}
           activeVersion={appVersion}
+          v5Unlocked={v5Unlocked}
           onSelectVersion={(ver) => {
             handleVersionChange(ver);
-            setShowVersionPanel(false);
+            if (ver !== 'v5+' || v5Unlocked) {
+              setShowVersionPanel(false);
+            }
           }}
           onClose={() => setShowVersionPanel(false)}
           t={t}
@@ -411,6 +449,17 @@ export default function App() {
             }}
           />
         )}
+
+        {activeTab === 'advanced' && versionSpec.tabs.includes('advanced') && (
+          <AdvancedMathView
+            lang={lang}
+            onSendPolyToSolver={(expr) => {
+              setSolverInput(expr);
+              handleSelectTab('resolver');
+            }}
+            onNotify={notify}
+          />
+        )}
       </main>
 
       <footer className="border-t border-slate-200 dark:border-slate-800 py-5 px-4 text-center text-xs text-slate-500 dark:text-slate-400">
@@ -423,6 +472,15 @@ export default function App() {
             className="inline-flex items-center gap-1 font-semibold text-sky-700 dark:text-sky-400 hover:underline"
           >
             <span>{t.promo_cyl_short}</span>
+            <ExternalLink className="w-3 h-3" />
+          </a>
+          <a
+            href="https://ecuaciones.pages.dev"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
+          >
+            <span>{t.promo_ec_short}</span>
             <ExternalLink className="w-3 h-3" />
           </a>
         </div>
@@ -468,6 +526,101 @@ export default function App() {
           className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 rounded-xl border border-emerald-500/40 bg-slate-900 dark:bg-slate-800 text-white px-4 py-2.5 text-xs font-medium shadow-xl"
         >
           {toastMsg}
+        </div>
+      )}
+
+      {pendingV5Modal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="v5-pwd-title"
+        >
+          <form
+            onSubmit={handleUnlockV5Submit}
+            className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-2xl space-y-4"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                  <Lock className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 id="v5-pwd-title" className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                    {t.ver_pwd_title}
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    v5+ · {t.ver_stage_v5p}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPendingV5Modal(false)}
+                aria-label="Close"
+                className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-slate-900 dark:hover:text-slate-100"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              {t.ver_pwd_desc}
+            </p>
+
+            <div className="space-y-2">
+              <label htmlFor="v5-password-input" className="sr-only">
+                {t.ver_pwd_placeholder}
+              </label>
+              <div className="relative">
+                <input
+                  id="v5-password-input"
+                  type={showV5Pwd ? 'text' : 'password'}
+                  autoFocus
+                  value={v5PwdInput}
+                  onChange={(e) => {
+                    setV5PwdInput(e.target.value);
+                    if (v5PwdError) setV5PwdError(false);
+                  }}
+                  placeholder={t.ver_pwd_placeholder}
+                  className={`w-full rounded-xl border bg-slate-50 dark:bg-slate-950 pl-4 pr-11 py-3 font-mono text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 ${
+                    v5PwdError
+                      ? 'border-rose-500 focus:ring-rose-500'
+                      : 'border-slate-200 dark:border-slate-700 focus:ring-emerald-500'
+                  }`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowV5Pwd((s) => !s)}
+                  aria-label="Toggle password visibility"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                >
+                  {showV5Pwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+              {v5PwdError && (
+                <p className="text-xs font-medium text-rose-600 dark:text-rose-400">
+                  {t.ver_pwd_wrong}
+                </p>
+              )}
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setPendingV5Modal(false)}
+                className="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-slate-400 transition-colors"
+              >
+                {t.ver_pwd_cancel}
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 rounded-xl bg-emerald-600 dark:bg-emerald-500 text-white dark:text-slate-950 text-xs font-semibold hover:bg-emerald-500 transition-colors"
+              >
+                {t.ver_pwd_submit}
+              </button>
+            </div>
+          </form>
         </div>
       )}
 

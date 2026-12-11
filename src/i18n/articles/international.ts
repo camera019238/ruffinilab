@@ -801,3 +801,197 @@ export const PL_COPY: LocalizedArticleCopy = {
     },
   },
 };
+
+export const ZH_COPY: LocalizedArticleCopy = {
+  kicker: '完整学术指南 · 多项式代数与微积分',
+  title: '综合手册：Ruffini 法则、Horner 算法与多项式定理',
+  subtitle:
+    '从经典的综合除法到 Horner 嵌套求值与一般表格除法，涵盖余数定理、因式定理、有理根定理、重根、韦达定理、笛卡尔符号法则及微积分，并附带分步实例详解。',
+  tocTitle: '文章目录',
+  tryInSolverLabel: '在求解器中打开',
+  exampleBadge: '分步例题',
+  stepsTitle: '分步推导过程',
+  conclusionTitle: '结论',
+  sections: {
+    ruffini: {
+      title: 'Ruffini 法则（除以 x − a 的综合除法）',
+      lead: 'Ruffini 法则是一种高效的综合除法，用于将任意多项式 P(x) 除以线性二项式 (x − a)，将繁琐的长除法简化为两行快速的乘法与加法运算。',
+      paragraphs: [
+        '根据多项式带余除法定理，n 次多项式 P(x) 除以 (x − a) 存在唯一的 n − 1 次商式 Q(x) 与常数余数 R ∈ ℝ。Ruffini 表格按降幂顺序在首行排列全部系数。',
+        '重要规则：缺失的幂次（例如 x³ − 5x + 2 中缺失的 x² 项）必须用 0 补位。此外，当除以 (x + a) 时，左侧写入 −a，因为 x + a = x − (−a)。',
+      ],
+      keyPoints: [
+        '步骤 1：按降幂排列 P(x) 的系数，缺项补 0。',
+        '步骤 2：左侧写下 r = a，将首项系数直接落入最底行。',
+        '步骤 3：将底行最新数字乘以 a 填入下一列中行，随后与顶部系数纵向相加。',
+        '步骤 4：底行最右侧数字即为余数 R，其余左侧数字构成商式 Q(x) 的系数。',
+      ],
+      examples: {
+        'ex-ruf-1': {
+          label: '除以 (x − 2) 且余数非零',
+          problem: '计算 P(x) = 2x³ − 4x² + 3x − 5 除以 (x − 2)。',
+          stepsLatex: [
+            '\\text{首项落下 } 2 \\implies q_2 = 2',
+            '2 \\cdot 2 = 4;\\quad -4 + 4 = 0 \\implies q_1 = 0',
+            '0 \\cdot 2 = 0;\\quad 3 + 0 = 3 \\implies q_0 = 3',
+            '3 \\cdot 2 = 6;\\quad -5 + 6 = 1 \\implies R = 1',
+          ],
+          conclusion: '商式 Q(x) = 2x² + 3，余数 R = 1。恒等式：2x³ − 4x² + 3x − 5 = (x − 2)(2x² + 3) + 1。',
+        },
+        'ex-ruf-2': {
+          label: '缺项多项式除以 (x + 2)',
+          problem: '计算 P(x) = x⁴ − 5x² + 4 除以 (x + 2)，x³ 与 x 项补 0。',
+          stepsLatex: [
+            '\\text{完整系数: } [1,\\; 0,\\; -5,\\; 0,\\; 4]',
+            '1 \\to 1(-2)=-2 \\to 0+(-2)=-2',
+            '-2(-2)=4 \\to -5+4=-1 \\to -1(-2)=2 \\to 0+2=2',
+            '2(-2)=-4 \\to 4+(-4)=0 \\implies R = 0',
+          ],
+          conclusion: '整除：Q(x) = x³ − 2x² − x + 2，余数 R = 0。因此 x = −2 是 P(x) 的根。',
+        },
+        'ex-ruf-3': {
+          label: '首项系数不为 1 的一次除式 (2x − 1)',
+          problem: '将 (2x − 1) 写作 2(x − 1/2)，先以 r = 1/2 做 Ruffini 除法，再将商式系数除以 2。',
+          stepsLatex: [
+            '\\text{对 } [2,\\; -3,\\; -2,\\; 3] \\text{ 取 } r = \\tfrac{1}{2}',
+            '\\text{底行结果: } [2,\\; -2,\\; -3,\\; \\tfrac{3}{2}]',
+            'Q_{\\text{aux}}(x) = 2x^2 - 2x - 3, \\quad R = \\tfrac{3}{2}',
+            'Q(x) = \\frac{Q_{\\text{aux}}(x)}{2} = x^2 - x - \\frac{3}{2}',
+          ],
+          conclusion: '注意：余数 R = 3/2 不除以 2，只需缩放商式 Q(x)。',
+        },
+      },
+    },
+    horner: {
+      title: 'Horner 算法（嵌套求值与一般多项式除法）',
+      lead: 'Horner 算法将 Ruffini 思想推广至两个方向：以 O(n) 线性复杂度求多项式值 P(x₀)，以及除以任意次数 m ≥ 1 的一般多项式 D(x)。',
+      paragraphs: [
+        '嵌套求值形式通过持续提取公因式 x 来减少乘法次数，避免了单独计算 x²、x³ 等高次幂。',
+        '一般除法中，除式首项系数 d₀ 置于左上角，其余尾项取反 (-d₁, …, -dₘ) 放在左侧列；按列累加并除以 d₀ 后向右侧斜向分配乘积，最终自动划分为左侧商式区与右侧余式区。',
+      ],
+      keyPoints: [
+        'n 次多项式求值仅需 n 次乘法与 n 次加法。',
+        '除式首项系数为 d₀，除式其余系数取相反数参与表格分发。',
+        '分界线左侧共 n − m + 1 列为商式，右侧 m 列直接相加得到余式 R(x)。',
+      ],
+      examples: {
+        'ex-hor-1': {
+          label: 'O(n) 嵌套形式求值 P(3)',
+          problem: '用 Horner 嵌套形式计算 P(x) = 2x⁴ − 3x³ + 5x² − 2x + 7 在 x₀ = 3 处的值。',
+          stepsLatex: [
+            'P(x) = (((2x - 3)x + 5)x - 2)x + 7',
+            'b_4 = 2 \\to b_3 = 2(3)-3 = 3 \\to b_2 = 3(3)+5 = 14',
+            'b_1 = 14(3)-2 = 40 \\to b_0 = 40(3)+7 = 127',
+          ],
+          conclusion: '只需 4 次乘法即得 P(3) = 127（直接展开计算需 10 次乘法）。',
+        },
+        'ex-hor-2': {
+          label: '首一二次除式的 Horner 表格除法',
+          problem: '用 Horner 方案计算 (2x⁴ − 3x³ + 5x² − 2x + 7) ÷ (x² − 2x + 3)。',
+          stepsLatex: [
+            'd_0 = 1,\\quad (-d_1,-d_2) = (2,\\; -3)',
+            'q_2 = 2/1 = 2 \\implies (4,\\; -6)',
+            'q_1 = (-3+4)/1 = 1 \\implies (2,\\; -3);\\quad q_0 = (5-6+2)/1 = 1 \\implies (2,\\; -3)',
+            'R(x):\\; (-2-3+2)x + (7-3) = -3x + 4',
+          ],
+          conclusion: '商式 Q(x) = 2x² + x + 1，余式 R(x) = −3x + 4。',
+        },
+        'ex-hor-3': {
+          label: '非首一二次除式 (d₀ = 2) 的 Horner 除法',
+          problem: '计算 (6x³ + 5x² − 2x + 1) ÷ (2x² + x − 1)。',
+          stepsLatex: [
+            'd_0 = 2,\\quad (-d_1,-d_2) = (-1,\\; 1)',
+            'q_1 = 6/2 = 3 \\implies (-3,\\; 3);\\quad q_0 = (5-3)/2 = 1 \\implies (-1,\\; 1)',
+            'R(x):\\; (-2+3-1)x + (1+1) = 2',
+          ],
+          conclusion: '商式 Q(x) = 3x + 1，常数余数 R(x) = 2。',
+        },
+      },
+    },
+    remainder: {
+      title: '余数定理',
+      lead: '多项式 P(x) 除以 (x − a) 所得的余数 R 恒等于 P(a)。',
+      paragraphs: [
+        '在恒等式 P(x) = (x − a)·Q(x) + R 中令 x = a，可得 P(a) = (a − a)·Q(a) + R = R。',
+      ],
+      examples: {
+        'ex-rem-1': {
+          label: '不经长除法直接求余数',
+          problem: '求 P(x) = x⁴ − 3x² + 2x − 7 除以 (x − 2) 的余数。',
+          stepsLatex: ['R = P(2) = 2^4 - 3(2)^2 + 2(2) - 7 = 16 - 12 + 4 - 7 = 1'],
+          conclusion: '余数 R = 1，与 Ruffini 表格结果完全一致。',
+        },
+        'ex-rem-2': {
+          label: '对 (x + 1) 即 a = −1 检验余数',
+          problem: '计算 P(x) = 2x³ − x² − 5x + 6 除以 (x + 1) 的余数。',
+          stepsLatex: ['R = P(-1) = 2(-1)^3 - (-1)^2 - 5(-1) + 6 = -2 - 1 + 5 + 6 = 8'],
+          conclusion: '余数为 R = 8。',
+        },
+      },
+    },
+    factor: {
+      title: '因式定理与重根',
+      lead: '一次二项式 (x − a) 是 P(x) 的因式，当且仅当 P(a) = 0（即 x = a 为根）。',
+      paragraphs: [
+        '每当利用 Ruffini 法则得到 R = 0 时，多项式次数降 1，可继续对降次商式分解。若 (x − a)ᵐ 整除 P(x)，则称 a 为 m 重根。',
+      ],
+      examples: {
+        'ex-fac-1': {
+          label: '连续降次分解与重根判断',
+          problem: '利用连续 Ruffini 除法对 P(x) = x³ − 3x + 2 进行因式分解。',
+          stepsLatex: ['P(1) = 1 - 3 + 2 = 0 \\implies Q(x) = x^2 + x - 2', 'Q(1) = 1 + 1 - 2 = 0 \\implies x + 2'],
+          conclusion: '完整分解式：P(x) = (x − 1)²(x + 2)。',
+        },
+        'ex-fac-2': {
+          label: '实不可约二次因式',
+          problem: '在实数与复数域分解 P(x) = x³ − 2x² + 4x − 8。',
+          stepsLatex: ['P(2) = 8 - 8 + 8 - 8 = 0 \\implies P(x) = (x - 2)(x^2 + 4)'],
+          conclusion: '在实数域分解为 (x − 2)(x² + 4)，共轭虚根为 x = ±2i。',
+        },
+      },
+    },
+    rational: {
+      title: '有理根定理 (p/q) 与系数界',
+      lead: '对于整系数多项式，任意最简有理根 p/q 必满足 p 整除常数项 a₀ 且 q 整除首项系数 aₙ。',
+      paragraphs: [
+        '列出 a₀ 与 aₙ 的全部因数构成有限候选集 ±(p/q)，依次检验。再结合笛卡尔符号法则与柯西界可迅速缩小搜索范围。',
+      ],
+      examples: {
+        'ex-rat-1': {
+          label: '非首一三次多项式全部候选筛选',
+          problem: '求 P(x) = 2x³ + 3x² − 8x + 3 的全部有理根。',
+          stepsLatex: ['p \\mid 3 \\in \\{1,3\\},\\quad q \\mid 2 \\in \\{1,2\\}', 'P(1)=0,\\quad P(\\tfrac{1}{2})=0,\\quad P(-3)=0'],
+          conclusion: '分解式为 P(x) = 2(x − 1)(x − 1/2)(x + 3) = (x − 1)(2x − 1)(x + 3)。',
+        },
+        'ex-rat-2': {
+          label: '四次多项式分步降次',
+          problem: '用 p/q 候选法与 Ruffini 分解 P(x) = 2x⁴ − 3x³ − 12x² + 7x + 6。',
+          stepsLatex: ['P(1) = 0,\\; P(-2) = 0,\\; P(3) = 0,\\; P(-\\tfrac{1}{2}) = 0'],
+          conclusion: '完整分解式：P(x) = 2(x − 1)(x + 2)(x − 3)(x + 1/2)。',
+        },
+      },
+    },
+    vieta: {
+      title: '韦达定理、微积分与 Lagrange 插值',
+      lead: '韦达定理直接建立根与系数的关系，而求导、积分与插值则连接代数与解析几何。',
+      paragraphs: [
+        '由韦达定理可得：所有根之和为 −aₙ₋₁/aₙ，所有根之积为 (−1)ⁿa₀/aₙ。',
+      ],
+      examples: {
+        'ex-via-1': {
+          label: '韦达定理验证与极值点',
+          problem: '验证 P(x) = x³ − 6x² + 11x − 6 的韦达关系并求驻点。',
+          stepsLatex: ['1+2+3=6,\\quad 1\\cdot 2\\cdot 3=6', "P'(x)=3x^2-12x+11=0 \\implies x = 2 \\pm \\tfrac{\\sqrt{3}}{3}"],
+          conclusion: '在求解器中可自动获得 P′(x)、P″(x)、不定积分与切线方程。',
+        },
+        'ex-via-2': {
+          label: '三点 Lagrange 插值多项式',
+          problem: '求经过点 (0, 1)、(1, 3) 与 (2, 9) 的二次多项式。',
+          stepsLatex: ['P(x) = 1\\cdot L_0(x) + 3\\cdot L_1(x) + 9\\cdot L_2(x) = 2x^2 + 1'],
+          conclusion: '满足 P(0)=1、P(1)=3、P(2)=9。',
+        },
+      },
+    },
+  },
+};
+

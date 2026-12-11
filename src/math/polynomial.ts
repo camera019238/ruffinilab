@@ -1159,3 +1159,635 @@ export function buildPolynomialFromRoots(roots: number[], lead: number): number[
   }
   return c.map(R6);
 }
+
+export interface CommonFactorTermStep {
+  origLatex: string;
+  quotientLatex: string;
+}
+
+export interface CommonFactorResult {
+  hasCommonFactor: boolean;
+  scalarFactor: number;
+  xPower: number;
+  monomialLatex: string;
+  monomialText: string;
+  quotientCoefs: number[];
+  factoredLatex: string;
+  termSteps: CommonFactorTermStep[];
+}
+
+function formatMonomialLatex(coef: number, deg: number): string {
+  if (Math.abs(coef) < 1e-9) return '0';
+  if (deg === 0) return toFractionLatex(coef);
+  const absC = Math.abs(coef);
+  const sign = coef < 0 ? '-' : '';
+  const coefStr = Math.abs(absC - 1) < 1e-9 ? '' : toFractionLatex(absC);
+  const xStr = deg === 1 ? 'x' : `x^{${deg}}`;
+  return `${sign}${coefStr}${xStr}`;
+}
+
+function formatMonomialText(coef: number, deg: number): string {
+  if (Math.abs(coef) < 1e-9) return '0';
+  if (deg === 0) return toFractionText(coef);
+  const absC = Math.abs(coef);
+  const sign = coef < 0 ? '-' : '';
+  const coefStr = Math.abs(absC - 1) < 1e-9 ? '' : toFractionText(absC);
+  const xStr = deg === 1 ? 'x' : `x^${deg}`;
+  return `${sign}${coefStr}${xStr}`;
+}
+
+export function extractCommonFactor(coefsIn: number[]): CommonFactorResult {
+  const coefs = trimLeadingZeros(coefsIn);
+  if (coefs.length === 0 || coefs.every((c) => Math.abs(c) < 1e-9)) {
+    return {
+      hasCommonFactor: false,
+      scalarFactor: 1,
+      xPower: 0,
+      monomialLatex: '1',
+      monomialText: '1',
+      quotientCoefs: coefs,
+      factoredLatex: polyToLatex(coefs),
+      termSteps: [],
+    };
+  }
+
+  let xPower = 0;
+  for (let i = coefs.length - 1; i >= 0; i--) {
+    if (Math.abs(coefs[i]) < 1e-9) xPower++;
+    else break;
+  }
+
+  const core = coefs.slice(0, coefs.length - xPower);
+  const nonZero = core.filter((c) => Math.abs(c) > 1e-9);
+  const allInt = nonZero.every((c) => Number.isInteger(c));
+
+  let scalarGcd = 1;
+  if (allInt && nonZero.length > 0) {
+    scalarGcd = Math.abs(nonZero[0]);
+    for (let i = 1; i < nonZero.length; i++) {
+      scalarGcd = gcd(scalarGcd, Math.abs(nonZero[i]));
+    }
+  }
+  const sign = core[0] < 0 ? -1 : 1;
+  const scalarFactor = sign * (scalarGcd || 1);
+  const quotientCoefs = core.map((c) => R6(c / scalarFactor));
+
+  const hasCommonFactor = Math.abs(scalarFactor) > 1 || scalarFactor < 0 || xPower > 0;
+  const monomialLatex = formatMonomialLatex(scalarFactor, xPower);
+  const monomialText = formatMonomialText(scalarFactor, xPower);
+  const factoredLatex = hasCommonFactor
+    ? `${monomialLatex}\\left(${polyToLatex(quotientCoefs)}\\right)`
+    : polyToLatex(coefs);
+
+  const degOrig = coefs.length - 1;
+  const termSteps: CommonFactorTermStep[] = [];
+  for (let i = 0; i < core.length; i++) {
+    if (Math.abs(core[i]) < 1e-9) continue;
+    const origDeg = degOrig - i;
+    const qDeg = core.length - 1 - i;
+    termSteps.push({
+      origLatex: formatMonomialLatex(coefs[i], origDeg),
+      quotientLatex: formatMonomialLatex(quotientCoefs[i], qDeg),
+    });
+  }
+
+  return {
+    hasCommonFactor,
+    scalarFactor,
+    xPower,
+    monomialLatex,
+    monomialText,
+    quotientCoefs,
+    factoredLatex,
+    termSteps,
+  };
+}
+
+export type NotableIdentityKind =
+  | 'square_sum'
+  | 'square_diff'
+  | 'diff_squares'
+  | 'cube_sum'
+  | 'cube_diff'
+  | 'sum_cubes'
+  | 'diff_cubes'
+  | 'none';
+
+export interface NotableIdentityResult {
+  kind: NotableIdentityKind;
+  scalarFactor: number;
+  a: number | null;
+  b: number | null;
+  factoredLatex: string;
+  formulaLatex: string;
+  vertexFormLatex: string | null;
+  discriminant: number | null;
+}
+
+function niceSqrt(val: number): number | null {
+  if (val < -1e-9) return null;
+  const r = Math.sqrt(Math.max(0, val));
+  const rounded = R6(r);
+  if (Math.abs(rounded - Math.round(rounded)) < 1e-7) return Math.round(rounded);
+  return Number.isInteger(R6(r * 12)) ? rounded : null;
+}
+
+export function detectNotableIdentity(coefsIn: number[]): NotableIdentityResult {
+  const coefs = trimLeadingZeros(coefsIn);
+  const deg = coefs.length - 1;
+
+  let vertexFormLatex: string | null = null;
+  let discriminant: number | null = null;
+
+  if (deg === 2) {
+    const [A, B, C] = coefs;
+    discriminant = R6(B * B - 4 * A * C);
+    const h = R6(B / (2 * A));
+    const k = R6(C - (B * B) / (4 * A));
+    const aStr =
+      Math.abs(A - 1) < 1e-9 ? '' : Math.abs(A + 1) < 1e-9 ? '-' : toFractionLatex(A);
+    const inner =
+      Math.abs(h) < 1e-9
+        ? 'x^{2}'
+        : `(x ${h >= 0 ? '+' : '-'} ${toFractionLatex(Math.abs(h))})^{2}`;
+    const kStr =
+      Math.abs(k) < 1e-9 ? '' : ` ${k >= 0 ? '+' : '-'} ${toFractionLatex(Math.abs(k))}`;
+    vertexFormLatex = `${aStr}${inner}${kStr}`;
+  }
+
+  // Factor out positive scalar GCD if integer coefficients
+  let scalarFactor = 1;
+  if (coefs.every((c) => Number.isInteger(c)) && coefs.length > 0) {
+    let g = Math.abs(coefs[0]);
+    for (let i = 1; i < coefs.length; i++) {
+      if (coefs[i] !== 0) g = gcd(g, Math.abs(coefs[i]));
+    }
+    if (g > 1) {
+      // Only pull out g if the normalized polynomial matches an identity
+      const scaled = coefs.map((c) => c / g);
+      const sub = detectNotableIdentityNormalized(scaled, g);
+      if (sub.kind !== 'none') {
+        return {...sub, vertexFormLatex, discriminant};
+      }
+    }
+  }
+
+  const direct = detectNotableIdentityNormalized(coefs, scalarFactor);
+  return {...direct, vertexFormLatex, discriminant};
+}
+
+function detectNotableIdentityNormalized(
+  coefs: number[],
+  scalarFactor: number
+): Omit<NotableIdentityResult, 'vertexFormLatex' | 'discriminant'> {
+  const deg = coefs.length - 1;
+  const prefix = scalarFactor > 1 ? `${toFractionLatex(scalarFactor)}` : '';
+  const fmtAx = (a: number) =>
+    Math.abs(a - 1) < 1e-9 ? 'x' : `${toFractionLatex(a)}x`;
+
+  if (deg === 2) {
+    const [A, B, C] = coefs;
+    const a = niceSqrt(A);
+    if (a !== null && a > 0) {
+      // Difference of squares: a^2 x^2 - b^2
+      if (Math.abs(B) < 1e-9 && C < -1e-9) {
+        const b = niceSqrt(-C);
+        if (b !== null && b > 0) {
+          const ax = fmtAx(a);
+          const bs = toFractionLatex(b);
+          return {
+            kind: 'diff_squares',
+            scalarFactor,
+            a,
+            b,
+            factoredLatex: `${prefix}(${ax} + ${bs})(${ax} - ${bs})`,
+            formulaLatex: '(A + B)(A - B) = A^{2} - B^{2}',
+          };
+        }
+      }
+      // Square of sum / difference: a^2 x^2 +/- 2ab x + b^2
+      if (C > 1e-9) {
+        const b = niceSqrt(C);
+        if (b !== null && b > 0) {
+          if (Math.abs(B - 2 * a * b) < 1e-7) {
+            const ax = fmtAx(a);
+            const bs = toFractionLatex(b);
+            return {
+              kind: 'square_sum',
+              scalarFactor,
+              a,
+              b,
+              factoredLatex: `${prefix}(${ax} + ${bs})^{2}`,
+              formulaLatex: '(A + B)^{2} = A^{2} + 2AB + B^{2}',
+            };
+          }
+          if (Math.abs(B + 2 * a * b) < 1e-7) {
+            const ax = fmtAx(a);
+            const bs = toFractionLatex(b);
+            return {
+              kind: 'square_diff',
+              scalarFactor,
+              a,
+              b,
+              factoredLatex: `${prefix}(${ax} - ${bs})^{2}`,
+              formulaLatex: '(A - B)^{2} = A^{2} - 2AB + B^{2}',
+            };
+          }
+        }
+      }
+    }
+  }
+
+  if (deg === 3) {
+    const [A, B, C, D] = coefs;
+    const a = R6(Math.cbrt(A));
+    const bAbs = R6(Math.cbrt(Math.abs(D)));
+    const aClean = Math.abs(a - Math.round(a)) < 1e-7 ? Math.round(a) : null;
+    const bClean = Math.abs(bAbs - Math.round(bAbs)) < 1e-7 ? Math.round(bAbs) : null;
+
+    if (aClean !== null && aClean > 0 && bClean !== null && bClean > 0) {
+      const ax = fmtAx(aClean);
+      const bs = toFractionLatex(bClean);
+      // (ax + b)^3
+      if (
+        D > 0 &&
+        Math.abs(B - 3 * aClean * aClean * bClean) < 1e-7 &&
+        Math.abs(C - 3 * aClean * bClean * bClean) < 1e-7
+      ) {
+        return {
+          kind: 'cube_sum',
+          scalarFactor,
+          a: aClean,
+          b: bClean,
+          factoredLatex: `${prefix}(${ax} + ${bs})^{3}`,
+          formulaLatex: '(A + B)^{3} = A^{3} + 3A^{2}B + 3AB^{2} + B^{3}',
+        };
+      }
+      // (ax - b)^3
+      if (
+        D < 0 &&
+        Math.abs(B + 3 * aClean * aClean * bClean) < 1e-7 &&
+        Math.abs(C - 3 * aClean * bClean * bClean) < 1e-7
+      ) {
+        return {
+          kind: 'cube_diff',
+          scalarFactor,
+          a: aClean,
+          b: bClean,
+          factoredLatex: `${prefix}(${ax} - ${bs})^{3}`,
+          formulaLatex: '(A - B)^{3} = A^{3} - 3A^{2}B + 3AB^{2} - B^{3}',
+        };
+      }
+      // Sum of cubes: a^3 x^3 + b^3
+      if (Math.abs(B) < 1e-9 && Math.abs(C) < 1e-9 && D > 0) {
+        const a2 = aClean * aClean === 1 ? '' : String(aClean * aClean);
+        const ab = aClean * bClean === 1 ? '' : String(aClean * bClean);
+        return {
+          kind: 'sum_cubes',
+          scalarFactor,
+          a: aClean,
+          b: bClean,
+          factoredLatex: `${prefix}(${ax} + ${bs})(${a2}x^{2} - ${ab}x + ${bClean * bClean})`,
+          formulaLatex: 'A^{3} + B^{3} = (A + B)(A^{2} - AB + B^{2})',
+        };
+      }
+      // Difference of cubes: a^3 x^3 - b^3
+      if (Math.abs(B) < 1e-9 && Math.abs(C) < 1e-9 && D < 0) {
+        const a2 = aClean * aClean === 1 ? '' : String(aClean * aClean);
+        const ab = aClean * bClean === 1 ? '' : String(aClean * bClean);
+        return {
+          kind: 'diff_cubes',
+          scalarFactor,
+          a: aClean,
+          b: bClean,
+          factoredLatex: `${prefix}(${ax} - ${bs})(${a2}x^{2} + ${ab}x + ${bClean * bClean})`,
+          formulaLatex: 'A^{3} - B^{3} = (A - B)(A^{2} + AB + B^{2})',
+        };
+      }
+    }
+  }
+
+  return {
+    kind: 'none',
+    scalarFactor: 1,
+    a: null,
+    b: null,
+    factoredLatex: polyToLatex(coefs),
+    formulaLatex: '',
+  };
+}
+
+export interface NumericPropertiesResult {
+  degree: number;
+  leadCoef: number;
+  constantTerm: number;
+  nonZeroTerms: number;
+  pAt0: number;
+  pAt1: number;
+  pAtNeg1: number;
+  valueTable: {x: number; y: number}[];
+  constDivisors: number[];
+  leadDivisors: number[];
+  parity: 'even' | 'odd' | 'neither';
+}
+
+export function computeNumericProperties(coefsIn: number[]): NumericPropertiesResult {
+  const coefs = trimLeadingZeros(coefsIn);
+  const degree = Math.max(0, coefs.length - 1);
+  const leadCoef = coefs[0] ?? 0;
+  const constantTerm = coefs[coefs.length - 1] ?? 0;
+  const nonZeroTerms = coefs.filter((c) => Math.abs(c) > 1e-9).length;
+  const pAt0 = R6(evalPoly(coefs, 0));
+  const pAt1 = R6(evalPoly(coefs, 1));
+  const pAtNeg1 = R6(evalPoly(coefs, -1));
+  const valueTable = [-3, -2, -1, 0, 1, 2, 3].map((x) => ({
+    x,
+    y: R6(evalPoly(coefs, x)),
+  }));
+  const constDivisors =
+    Number.isInteger(constantTerm) && constantTerm !== 0 ? divisors(constantTerm) : [];
+  const leadDivisors =
+    Number.isInteger(leadCoef) && leadCoef !== 0 ? divisors(leadCoef) : [];
+  const parity = parityOfPolynomial(coefs);
+
+  return {
+    degree,
+    leadCoef,
+    constantTerm,
+    nonZeroTerms,
+    pAt0,
+    pAt1,
+    pAtNeg1,
+    valueTable,
+    constDivisors,
+    leadDivisors,
+    parity,
+  };
+}
+
+export type RelationOperator = '=' | '<' | '<=' | '>' | '>=';
+
+export interface SignIntervalEntry {
+  from: number | null;
+  to: number | null;
+  testX: number;
+  val: number;
+  sign: '+' | '-' | '0';
+  satisfied: boolean;
+}
+
+export interface SolutionInterval {
+  from: number | null;
+  to: number | null;
+  fromClosed: boolean;
+  toClosed: boolean;
+  isPoint: boolean;
+}
+
+export interface EquationInequalityResult {
+  lhsCoefs: number[];
+  rhsCoefs: number[];
+  diffCoefs: number[];
+  op: RelationOperator;
+  analysis: PolynomialAnalysis | null;
+  sortedRealRoots: GroupedRealRoot[];
+  signTable: SignIntervalEntry[];
+  intervals: SolutionInterval[];
+  intervalsLatex: string;
+  intervalsText: string;
+  allReal: boolean;
+  empty: boolean;
+}
+
+function pickCleanTestPoint(from: number | null, to: number | null): number {
+  if (from === null && to === null) return 0;
+  if (from === null && to !== null) {
+    const cand = Math.floor(to - 1e-6);
+    return cand < to ? cand : R6(to - 1);
+  }
+  if (from !== null && to === null) {
+    const cand = Math.ceil(from + 1e-6);
+    return cand > from ? cand : R6(from + 1);
+  }
+  if (from !== null && to !== null) {
+    // Prefer an integer strictly inside (from, to) near the midpoint
+    const mid = (from + to) / 2;
+    const minInt = Math.floor(from) + 1;
+    const maxInt = Math.ceil(to) - 1;
+    if (minInt <= maxInt) {
+      let bestInt = minInt;
+      let bestDist = Math.abs(minInt - mid);
+      for (let k = minInt + 1; k <= maxInt; k++) {
+        const d = Math.abs(k - mid);
+        if (d < bestDist || (d === bestDist && Math.abs(k) < Math.abs(bestInt))) {
+          bestInt = k;
+          bestDist = d;
+        }
+      }
+      return bestInt;
+    }
+    return R6(mid);
+  }
+  return 0;
+}
+
+function evalSignCondition(val: number, op: RelationOperator): boolean {
+  if (op === '=') return Math.abs(val) < 1e-7;
+  if (op === '>') return val > 1e-9;
+  if (op === '>=') return val >= -1e-9;
+  if (op === '<') return val < -1e-9;
+  return val <= 1e-9;
+}
+
+function formatIntervalsOutput(intervals: SolutionInterval[]): {latex: string; text: string} {
+  if (intervals.length === 0) {
+    return {latex: '\\varnothing', text: '∅'};
+  }
+  if (
+    intervals.length === 1 &&
+    intervals[0].from === null &&
+    intervals[0].to === null
+  ) {
+    return {latex: '\\mathbb{R} = (-\\infty, +\\infty)', text: '(-∞, +∞)'};
+  }
+
+  const latexParts: string[] = [];
+  const textParts: string[] = [];
+
+  for (const iv of intervals) {
+    if (iv.isPoint && iv.from !== null) {
+      latexParts.push(`\\{${toFractionLatex(iv.from)}\\}`);
+      textParts.push(`{${toFractionText(iv.from)}}`);
+      continue;
+    }
+    const lb = iv.from === null ? '(' : iv.fromClosed ? '[' : '(';
+    const rb = iv.to === null ? ')' : iv.toClosed ? ']' : ')';
+    const leftL = iv.from === null ? '-\\infty' : toFractionLatex(iv.from);
+    const rightL = iv.to === null ? '+\\infty' : toFractionLatex(iv.to);
+    const leftT = iv.from === null ? '-∞' : toFractionText(iv.from);
+    const rightT = iv.to === null ? '+∞' : toFractionText(iv.to);
+    latexParts.push(`${lb}${leftL},\\,${rightL}${rb}`);
+    textParts.push(`${lb}${leftT}, ${rightT}${rb}`);
+  }
+
+  return {
+    latex: latexParts.join(' \\cup '),
+    text: textParts.join(' ∪ '),
+  };
+}
+
+export function solveEquationOrInequality(
+  lhsIn: number[],
+  rhsIn: number[],
+  op: RelationOperator
+): EquationInequalityResult {
+  const lhsCoefs = trimLeadingZeros(lhsIn);
+  const rhsCoefs = trimLeadingZeros(rhsIn);
+  const diffCoefs = trimLeadingZeros(subPolynomials(lhsCoefs, rhsCoefs));
+
+  // Constant polynomial F(x) = c
+  if (diffCoefs.length <= 1) {
+    const c = diffCoefs[0] ?? 0;
+    const holds = evalSignCondition(c, op);
+    const sign: '+' | '-' | '0' = Math.abs(c) < 1e-9 ? '0' : c > 0 ? '+' : '-';
+    const intervals: SolutionInterval[] = holds
+      ? [{from: null, to: null, fromClosed: false, toClosed: false, isPoint: false}]
+      : [];
+    const formatted = formatIntervalsOutput(intervals);
+    return {
+      lhsCoefs,
+      rhsCoefs,
+      diffCoefs,
+      op,
+      analysis: null,
+      sortedRealRoots: [],
+      signTable: [
+        {
+          from: null,
+          to: null,
+          testX: 0,
+          val: R6(c),
+          sign,
+          satisfied: holds,
+        },
+      ],
+      intervals,
+      intervalsLatex: formatted.latex,
+      intervalsText: formatted.text,
+      allReal: holds,
+      empty: !holds,
+    };
+  }
+
+  const analysis = analyzePolynomial(diffCoefs);
+  const sortedRealRoots = groupRealRoots([...analysis.rational, ...analysis.irrational]).sort(
+    (a, b) => a.v - b.v
+  );
+
+  if (op === '=') {
+    const intervals: SolutionInterval[] = sortedRealRoots.map((r) => ({
+      from: r.v,
+      to: r.v,
+      fromClosed: true,
+      toClosed: true,
+      isPoint: true,
+    }));
+    const latex =
+      sortedRealRoots.length > 0
+        ? `x \\in \\{${sortedRealRoots.map((r) => toFractionLatex(r.v)).join(',\\,')}\\}`
+        : '\\varnothing';
+    const text =
+      sortedRealRoots.length > 0
+        ? `{${sortedRealRoots.map((r) => toFractionText(r.v)).join(', ')}}`
+        : '∅';
+    return {
+      lhsCoefs,
+      rhsCoefs,
+      diffCoefs,
+      op,
+      analysis,
+      sortedRealRoots,
+      signTable: [],
+      intervals,
+      intervalsLatex: latex,
+      intervalsText: text,
+      allReal: false,
+      empty: sortedRealRoots.length === 0,
+    };
+  }
+
+  // Inequality: partition R using sorted real roots
+  const boundaries: (number | null)[] = [
+    null,
+    ...sortedRealRoots.map((r) => r.v),
+    null,
+  ];
+  const signTable: SignIntervalEntry[] = [];
+  for (let i = 0; i < boundaries.length - 1; i++) {
+    const from = boundaries[i];
+    const to = boundaries[i + 1];
+    const testX = pickCleanTestPoint(from, to);
+    const val = R6(evalPoly(diffCoefs, testX));
+    const sign: '+' | '-' | '0' = Math.abs(val) < 1e-9 ? '0' : val > 0 ? '+' : '-';
+    const satisfied =
+      op === '>' || op === '>=' ? val > 1e-9 : val < -1e-9;
+    signTable.push({from, to, testX, val, sign, satisfied});
+  }
+
+  const inclusive = op === '<=' || op === '>=';
+  const merged: SolutionInterval[] = [];
+
+  for (let i = 0; i < signTable.length; i++) {
+    const seg = signTable[i];
+    if (seg.satisfied) {
+      const prev = merged[merged.length - 1];
+      if (inclusive && prev && !prev.isPoint && prev.to !== null && seg.from !== null && Math.abs(prev.to - seg.from) < 1e-7) {
+        // Merge across included root
+        prev.to = seg.to;
+        prev.toClosed = seg.to !== null ? inclusive : false;
+      } else {
+        merged.push({
+          from: seg.from,
+          to: seg.to,
+          fromClosed: seg.from !== null ? inclusive : false,
+          toClosed: seg.to !== null ? inclusive : false,
+          isPoint: false,
+        });
+      }
+    } else if (inclusive && i < sortedRealRoots.length) {
+      // Check whether the right boundary root r_i is an isolated solution point
+      const rVal = sortedRealRoots[i].v;
+      const nextSatisfied = signTable[i + 1]?.satisfied ?? false;
+      if (!nextSatisfied) {
+        merged.push({
+          from: rVal,
+          to: rVal,
+          fromClosed: true,
+          toClosed: true,
+          isPoint: true,
+        });
+      }
+    }
+  }
+
+  const allReal =
+    merged.length === 1 && merged[0].from === null && merged[0].to === null;
+  const empty = merged.length === 0;
+  const formatted = formatIntervalsOutput(merged);
+
+  return {
+    lhsCoefs,
+    rhsCoefs,
+    diffCoefs,
+    op,
+    analysis,
+    sortedRealRoots,
+    signTable,
+    intervals: merged,
+    intervalsLatex: formatted.latex,
+    intervalsText: formatted.text,
+    allReal,
+    empty,
+  };
+}
+

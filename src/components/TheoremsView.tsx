@@ -30,6 +30,7 @@ import {
 } from '../math/polynomial';
 import {TheoremSubTab} from '../types';
 import {VersionSpec} from '../versionConfig';
+import {HornerDivisionStepper, HornerEvalStepper} from './HornerStepperTable';
 import {MathDisplay} from './MathDisplay';
 import {RuffiniTable} from './RuffiniTable';
 
@@ -447,28 +448,12 @@ export const TheoremsView: React.FC<TheoremsViewProps> = ({
                       {formatMsg(t.hor_mult_saved, {m: horEvalRes.multiplications})}
                     </p>
 
-                    <div>
-                      <div className="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">
-                        {t.hor_eval_steps}
-                      </div>
-                      <div className="space-y-1.5 max-h-60 overflow-y-auto pr-1">
-                        {horEvalRes.steps.map((st) => (
-                          <div
-                            key={st.index}
-                            className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-3 py-2 font-mono text-xs flex items-center justify-between gap-2"
-                          >
-                            <span className="text-slate-600 dark:text-slate-400">
-                              {st.prevAcc === null
-                                ? `b₀ = aₙ = ${fmtNum(st.coef)}`
-                                : `b${st.index} = (${fmtNum(st.prevAcc)})·(${fmtNum(horXVal)}) + (${fmtNum(st.coef)})`}
-                            </span>
-                            <span className="font-semibold text-emerald-700 dark:text-emerald-400">
-                              = {fmtNum(st.acc)}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
+                    <HornerEvalStepper
+                      coefs={horPolyParsed.coefs}
+                      x0={horXVal}
+                      evalRes={horEvalRes}
+                      t={t}
+                    />
                   </div>
                 )
               ) : !horDivValid || !horDivRes ? (
@@ -517,80 +502,7 @@ export const TheoremsView: React.FC<TheoremsViewProps> = ({
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4">{t.hor_table_hint}</p>
 
-              <div className="overflow-x-auto pb-2">
-                <table className="border-collapse font-mono text-sm tabular-nums">
-                  <tbody>
-                    {/* Header row: d0 | dividend coefficients */}
-                    <tr className="border-b-2 border-slate-300 dark:border-slate-700">
-                      <td className="border border-slate-200 dark:border-slate-800 bg-sky-500/10 px-4 py-2.5 text-center font-bold text-sky-700 dark:text-sky-400 min-w-[64px]">
-                        {fmtNum(horDivRes.leadDivisor)}
-                      </td>
-                      {horDivRes.dividend.map((c, idx) => (
-                        <td
-                          key={`hd-${idx}`}
-                          className={`border border-slate-200 dark:border-slate-800 px-4 py-2.5 text-center font-semibold min-w-[64px] text-slate-900 dark:text-slate-100 ${
-                            idx === horDivRes.qLen ? 'border-l-2 border-l-amber-500' : ''
-                          }`}
-                        >
-                          {fmtNum(c)}
-                        </td>
-                      ))}
-                    </tr>
-
-                    {/* Distributed rows paired with negated divisor tail */}
-                    {Array.from({length: Math.max(horDivRes.negTail.length, horDivRes.distributedRows.length)}).map(
-                      (_, rowIdx) => (
-                        <tr key={`hr-${rowIdx}`}>
-                          <td className="border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800/70 px-4 py-2 text-center font-semibold text-rose-600 dark:text-rose-400">
-                            {rowIdx < horDivRes.negTail.length ? fmtNum(horDivRes.negTail[rowIdx]) : ''}
-                          </td>
-                          {horDivRes.dividend.map((_, colIdx) => {
-                            const val =
-                              rowIdx < horDivRes.distributedRows.length
-                                ? horDivRes.distributedRows[rowIdx][colIdx]
-                                : null;
-                            return (
-                              <td
-                                key={`hc-${rowIdx}-${colIdx}`}
-                                className={`border border-slate-200 dark:border-slate-800 px-4 py-2 text-center text-slate-600 dark:text-slate-300 ${
-                                  colIdx === horDivRes.qLen ? 'border-l-2 border-l-amber-500' : ''
-                                }`}
-                              >
-                                {val === null ? '' : fmtNum(val)}
-                              </td>
-                            );
-                          })}
-                        </tr>
-                      )
-                    )}
-
-                    {/* Final row: Quotient (left) | Remainder (right) */}
-                    <tr className="border-t-2 border-emerald-500">
-                      <td className="border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-4 py-2.5 text-center text-xs text-slate-500">
-                        Q | R
-                      </td>
-                      {horDivRes.columnSums.map((sum, colIdx) => {
-                        const isQuotientCol = colIdx < horDivRes.qLen;
-                        const dispVal = isQuotientCol ? R6(sum / horDivRes.leadDivisor) : sum;
-                        return (
-                          <td
-                            key={`hs-${colIdx}`}
-                            className={`border border-slate-200 dark:border-slate-800 px-4 py-2.5 text-center font-bold ${
-                              colIdx === horDivRes.qLen ? 'border-l-2 border-l-amber-500' : ''
-                            } ${
-                              isQuotientCol
-                                ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-                                : 'bg-amber-500/10 text-amber-700 dark:text-amber-300'
-                            }`}
-                          >
-                            {fmtNum(dispVal)}
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
+              <HornerDivisionStepper horDivRes={horDivRes} t={t} />
             </div>
           )}
         </div>

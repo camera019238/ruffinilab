@@ -27,6 +27,7 @@ export const TopBar: React.FC<TopBarProps> = ({
     {id: 'sandbox', label: t.nav_sandbox},
     {id: 'quiz', label: t.nav_quiz},
     {id: 'learn', label: t.nav_learn},
+    {id: 'advanced', label: t.nav_advanced},
   ];
   const navItems = allNavItems.filter((item) => allowedTabs.includes(item.id));
 

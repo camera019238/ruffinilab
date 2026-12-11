@@ -1,4 +1,4 @@
-import {AppVersion, Difficulty, TabId, TheoremSubTab} from './types';
+import {AppVersion, Difficulty, SolverSubTab, TabId, TheoremSubTab} from './types';
 
 export type QuizQuestionKind = 'remainder' | 'factor' | 'deriv' | 'vieta' | 'missing';
 export type QuizModeId = 'blitz' | 'survival' | 'practice';
@@ -14,7 +14,8 @@ export interface VersionSpec {
     | 'ver_stage_v3'
     | 'ver_stage_v3p'
     | 'ver_stage_v4'
-    | 'ver_stage_v4p';
+    | 'ver_stage_v4p'
+    | 'ver_stage_v5p';
   summaryKey:
     | 'ver_desc_basic'
     | 'ver_desc_v2'
@@ -22,9 +23,12 @@ export interface VersionSpec {
     | 'ver_desc_v3'
     | 'ver_desc_v3p'
     | 'ver_desc_v4'
-    | 'ver_desc_v4p';
+    | 'ver_desc_v4p'
+    | 'ver_desc_v5p';
+  requiresPassword?: boolean;
   featureCount: number;
   tabs: TabId[];
+  solverSubTabs: SolverSubTab[];
   theoremSubTabs: TheoremSubTab[];
   divisionMethods: DivisionMethodId[];
   solver: {
@@ -35,6 +39,7 @@ export interface VersionSpec {
     tangentPlot: boolean;
     exports: boolean;
     multipleRootDetector: boolean;
+    advancedCriticalCard?: boolean;
   };
   division: {
     rationalFraction: boolean;
@@ -50,7 +55,7 @@ export interface VersionSpec {
   };
 }
 
-export const APP_VERSIONS: AppVersion[] = ['basic', 'v2', 'v2+', 'v3', 'v3+', 'v4', 'v4+'];
+export const APP_VERSIONS: AppVersion[] = ['basic', 'v2', 'v2+', 'v3', 'v3+', 'v4', 'v4+', 'v5+'];
 
 export const VERSION_CONFIGS: Record<AppVersion, VersionSpec> = {
   basic: {
@@ -60,6 +65,7 @@ export const VERSION_CONFIGS: Record<AppVersion, VersionSpec> = {
     summaryKey: 'ver_desc_basic',
     featureCount: 4,
     tabs: ['resolver', 'sandbox', 'learn'],
+    solverSubTabs: ['ruffini', 'basic_div', 'common_factor', 'identities', 'numeric_props', 'equations'],
     theoremSubTabs: [],
     divisionMethods: [],
     solver: {
@@ -91,6 +97,7 @@ export const VERSION_CONFIGS: Record<AppVersion, VersionSpec> = {
     summaryKey: 'ver_desc_v2',
     featureCount: 7,
     tabs: ['resolver', 'division', 'theorems', 'sandbox', 'quiz', 'learn'],
+    solverSubTabs: ['ruffini', 'basic_div', 'common_factor', 'identities', 'numeric_props', 'equations'],
     theoremSubTabs: ['remainder', 'factor', 'longdiv'],
     divisionMethods: ['long', 'ruffini'],
     solver: {
@@ -122,6 +129,7 @@ export const VERSION_CONFIGS: Record<AppVersion, VersionSpec> = {
     summaryKey: 'ver_desc_v2p',
     featureCount: 11,
     tabs: ['resolver', 'division', 'theorems', 'sandbox', 'quiz', 'learn'],
+    solverSubTabs: ['ruffini', 'basic_div', 'common_factor', 'identities', 'numeric_props', 'equations'],
     theoremSubTabs: ['remainder', 'factor', 'rational', 'builder', 'longdiv', 'operations'],
     divisionMethods: ['long', 'ruffini'],
     solver: {
@@ -153,6 +161,7 @@ export const VERSION_CONFIGS: Record<AppVersion, VersionSpec> = {
     summaryKey: 'ver_desc_v3',
     featureCount: 15,
     tabs: ['resolver', 'division', 'theorems', 'sandbox', 'quiz', 'learn'],
+    solverSubTabs: ['ruffini', 'horner', 'basic_div', 'common_factor', 'identities', 'numeric_props', 'equations'],
     theoremSubTabs: ['horner', 'remainder', 'factor', 'rational', 'builder', 'longdiv', 'operations'],
     divisionMethods: ['long', 'horner', 'ruffini'],
     solver: {
@@ -184,6 +193,7 @@ export const VERSION_CONFIGS: Record<AppVersion, VersionSpec> = {
     summaryKey: 'ver_desc_v3p',
     featureCount: 18,
     tabs: ['resolver', 'division', 'theorems', 'sandbox', 'quiz', 'learn'],
+    solverSubTabs: ['ruffini', 'horner', 'basic_div', 'common_factor', 'identities', 'numeric_props', 'equations'],
     theoremSubTabs: [
       'horner',
       'gcd_lcm',
@@ -225,6 +235,7 @@ export const VERSION_CONFIGS: Record<AppVersion, VersionSpec> = {
     summaryKey: 'ver_desc_v4',
     featureCount: 21,
     tabs: ['resolver', 'division', 'theorems', 'sandbox', 'quiz', 'learn'],
+    solverSubTabs: ['ruffini', 'horner', 'basic_div', 'common_factor', 'identities', 'numeric_props', 'equations'],
     theoremSubTabs: [
       'horner',
       'gcd_lcm',
@@ -267,6 +278,7 @@ export const VERSION_CONFIGS: Record<AppVersion, VersionSpec> = {
     summaryKey: 'ver_desc_v4p',
     featureCount: 23,
     tabs: ['resolver', 'division', 'theorems', 'sandbox', 'quiz', 'learn'],
+    solverSubTabs: ['ruffini', 'horner', 'basic_div', 'common_factor', 'identities', 'numeric_props', 'equations'],
     theoremSubTabs: [
       'horner',
       'gcd_lcm',
@@ -289,6 +301,52 @@ export const VERSION_CONFIGS: Record<AppVersion, VersionSpec> = {
       tangentPlot: true,
       exports: true,
       multipleRootDetector: true,
+    },
+    division: {
+      rationalFraction: true,
+      verifyAtX: true,
+    },
+    sandbox: {
+      difficulties: ['easy', 'medium', 'hard', 'genius'],
+      missingParamMode: true,
+    },
+    quiz: {
+      modes: ['blitz', 'survival', 'practice'],
+      kinds: ['remainder', 'factor', 'deriv', 'vieta', 'missing'],
+    },
+  },
+  'v5+': {
+    id: 'v5+',
+    label: 'v5+',
+    esoStageKey: 'ver_stage_v5p',
+    summaryKey: 'ver_desc_v5p',
+    requiresPassword: true,
+    featureCount: 36,
+    tabs: ['resolver', 'division', 'theorems', 'sandbox', 'quiz', 'learn', 'advanced'],
+    solverSubTabs: ['ruffini', 'horner', 'basic_div', 'common_factor', 'identities', 'numeric_props', 'equations'],
+    theoremSubTabs: [
+      'horner',
+      'gcd_lcm',
+      'taylor',
+      'bolzano',
+      'remainder',
+      'factor',
+      'rational',
+      'builder',
+      'longdiv',
+      'operations',
+      'lagrange',
+    ],
+    divisionMethods: ['long', 'horner', 'ruffini'],
+    solver: {
+      irrationalRoots: true,
+      complexRoots: true,
+      algebraicBoundsCard: true,
+      calculusCard: true,
+      tangentPlot: true,
+      exports: true,
+      multipleRootDetector: true,
+      advancedCriticalCard: true,
     },
     division: {
       rationalFraction: true,

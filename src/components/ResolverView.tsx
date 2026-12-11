@@ -27,11 +27,19 @@ import {
   toFractionLatex,
   toFractionText,
 } from '../math/polynomial';
-import {ThemeMode} from '../types';
+import {SolverSubTab, ThemeMode} from '../types';
 import {VersionSpec} from '../versionConfig';
 import {MathDisplay} from './MathDisplay';
 import {PolynomialGraph} from './PolynomialGraph';
 import {RuffiniTable} from './RuffiniTable';
+import {
+  SolverBasicDivSection,
+  SolverCommonFactorSection,
+  SolverEquationsSection,
+  SolverHornerSection,
+  SolverIdentitiesSection,
+  SolverNumericPropsSection,
+} from './SolverSubsections';
 
 interface ResolverViewProps {
   inputValue: string;
@@ -60,6 +68,7 @@ export const ResolverView: React.FC<ResolverViewProps> = ({
   versionSpec,
   t,
 }) => {
+  const [subTab, setSubTab] = useState<SolverSubTab>('ruffini');
   const [solvedCoefs, setSolvedCoefs] = useState<number[]>([1, -6, 11, -6]);
   const [notes, setNotes] = useState<string[]>([]);
   const [passIdx, setPassIdx] = useState(0);
@@ -68,6 +77,25 @@ export const ResolverView: React.FC<ResolverViewProps> = ({
   const [speedMs, setSpeedMs] = useState(1100);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [evalXInput, setEvalXInput] = useState('1');
+
+  useEffect(() => {
+    if (!versionSpec.solverSubTabs.includes(subTab)) {
+      setSubTab('ruffini');
+    }
+  }, [versionSpec, subTab]);
+
+  const allSubTabs: {id: SolverSubTab; label: string}[] = [
+    {id: 'ruffini', label: t.sol_sub_ruffini},
+    {id: 'horner', label: t.sol_sub_horner},
+    {id: 'basic_div', label: t.sol_sub_basic_div},
+    {id: 'common_factor', label: t.sol_sub_common_factor},
+    {id: 'identities', label: t.sol_sub_identities},
+    {id: 'numeric_props', label: t.sol_sub_numeric_props},
+    {id: 'equations', label: t.sol_sub_equations},
+  ];
+  const visibleSubTabs = allSubTabs.filter((item) =>
+    versionSpec.solverSubTabs.includes(item.id)
+  );
 
   const analysis: PolynomialAnalysis | null = useMemo(() => {
     if (solvedCoefs.length < 2) return null;
@@ -242,8 +270,165 @@ export const ResolverView: React.FC<ResolverViewProps> = ({
       ? t.parity_odd
       : t.parity_neither;
 
+  const handleLoadPolyFromSub = (expr: string, goToRuffini = false) => {
+    onChangeInput(expr);
+    executeSolve(expr, true);
+    if (goToRuffini) {
+      setSubTab('ruffini');
+    }
+  };
+
   return (
     <div className="space-y-6">
+      {/* Segmented Solver Subsection Bar */}
+      <div className="inline-flex flex-wrap gap-1 p-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900">
+        {visibleSubTabs.map((item) => {
+          const active = subTab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setSubTab(item.id)}
+              className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                active
+                  ? 'bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-400 shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+              }`}
+            >
+              {item.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Compact Shared P(x) Input Bar for Non-Ruffini Subsections (except Equations which has its own L(x) ⋈ R(x) editor) */}
+      {subTab !== 'ruffini' && subTab !== 'equations' && (
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+            <div className="lg:col-span-6 space-y-1.5">
+              <label
+                htmlFor="solver-shared-input"
+                className="block text-xs font-medium text-slate-600 dark:text-slate-400"
+              >
+                {t.res_coef}
+              </label>
+              <div className="flex gap-2">
+                <input
+                  id="solver-shared-input"
+                  type="text"
+                  value={inputValue}
+                  onChange={(e) => onChangeInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') executeSolve(inputValue, true);
+                  }}
+                  spellCheck={false}
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-4 py-2.5 font-mono text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                />
+                <button
+                  type="button"
+                  onClick={() => executeSolve(inputValue, true)}
+                  className="px-4 py-2.5 rounded-xl bg-emerald-600 dark:bg-emerald-500 text-white dark:text-slate-950 text-xs font-semibold hover:bg-emerald-500 dark:hover:bg-emerald-400 transition-colors whitespace-nowrap shrink-0"
+                >
+                  {t.res_solve}
+                </button>
+              </div>
+            </div>
+
+            <div className="lg:col-span-6">
+              <div className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">
+                {t.res_polyprev}
+              </div>
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-4 py-2.5 text-slate-900 dark:text-slate-100 overflow-x-auto">
+                {analysis ? <MathDisplay latex={`P(x) = ${polyToLatex(analysis.coefs)}`} /> : '—'}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {PRESETS.map((preset) => (
+              <button
+                key={preset}
+                type="button"
+                onClick={() => {
+                  onChangeInput(preset);
+                  executeSolve(preset, true);
+                }}
+                className="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 font-mono text-xs text-slate-700 dark:text-slate-300 hover:border-emerald-500 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors"
+              >
+                {preset}
+              </button>
+            ))}
+          </div>
+
+          {notes.length > 0 && (
+            <div className="space-y-2">
+              {notes.map((n, i) => (
+                <div
+                  key={i}
+                  className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2 text-xs text-amber-800 dark:text-amber-300"
+                >
+                  {n}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {subTab === 'horner' && (
+        <SolverHornerSection
+          coefs={solvedCoefs}
+          evalXInput={evalXInput}
+          onChangeEvalX={setEvalXInput}
+          t={t}
+        />
+      )}
+
+      {subTab === 'basic_div' && (
+        <SolverBasicDivSection
+          coefs={solvedCoefs}
+          onLoadPoly={handleLoadPolyFromSub}
+          t={t}
+        />
+      )}
+
+      {subTab === 'common_factor' && (
+        <SolverCommonFactorSection
+          coefs={solvedCoefs}
+          onLoadPoly={handleLoadPolyFromSub}
+          t={t}
+        />
+      )}
+
+      {subTab === 'identities' && (
+        <SolverIdentitiesSection
+          coefs={solvedCoefs}
+          onLoadPoly={handleLoadPolyFromSub}
+          t={t}
+        />
+      )}
+
+      {subTab === 'numeric_props' && analysis && (
+        <SolverNumericPropsSection
+          coefs={solvedCoefs}
+          analysis={analysis}
+          versionSpec={versionSpec}
+          evalXInput={evalXInput}
+          onChangeEvalX={setEvalXInput}
+          t={t}
+        />
+      )}
+
+      {subTab === 'equations' && (
+        <SolverEquationsSection
+          activeCoefs={solvedCoefs}
+          onLoadPoly={handleLoadPolyFromSub}
+          t={t}
+        />
+      )}
+
+      {subTab === 'ruffini' && (
+        <>
       {/* Top 2-column Input + Results */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 flex flex-col justify-between">
@@ -771,7 +956,32 @@ export const ResolverView: React.FC<ResolverViewProps> = ({
               </div>
             </div>
           )}
+          {versionSpec.solver.advancedCriticalCard && analysis.criticalPoints.length > 0 && (
+            <div className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-800">
+              <div className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                P'(x) = 0 · Critical &amp; Inflection Points
+              </div>
+              <div className="flex flex-wrap gap-2 font-mono text-xs tabular-nums">
+                {analysis.criticalPoints.map((cp, idx) => (
+                  <span
+                    key={idx}
+                    className={`px-3 py-1.5 rounded-xl border ${
+                      cp.kind === 'min'
+                        ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300'
+                        : cp.kind === 'max'
+                        ? 'border-sky-500/30 bg-sky-500/10 text-sky-800 dark:text-sky-300'
+                        : 'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300'
+                    }`}
+                  >
+                    {cp.kind.toUpperCase()} ({fmtNum(cp.x)}, {fmtNum(cp.y)})
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
+      )}
+        </>
       )}
     </div>
   );

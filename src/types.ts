@@ -1,6 +1,15 @@
-export type AppVersion = 'basic' | 'v2' | 'v2+' | 'v3' | 'v3+' | 'v4' | 'v4+';
+export type AppVersion = 'basic' | 'v2' | 'v2+' | 'v3' | 'v3+' | 'v4' | 'v4+' | 'v5+';
 
-export type TabId = 'resolver' | 'division' | 'theorems' | 'sandbox' | 'quiz' | 'learn';
+export type TabId = 'resolver' | 'division' | 'theorems' | 'sandbox' | 'quiz' | 'learn' | 'advanced';
+
+export type SolverSubTab =
+  | 'ruffini'
+  | 'horner'
+  | 'basic_div'
+  | 'common_factor'
+  | 'identities'
+  | 'numeric_props'
+  | 'equations';
 
 export type TheoremSubTab =
   | 'horner'
